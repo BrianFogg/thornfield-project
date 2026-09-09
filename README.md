@@ -1,0 +1,1 @@
+Build Debug version with:  cmake --build build --config Debug
