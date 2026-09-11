@@ -8,7 +8,12 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
+    if (window) {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+    }
 
+    SDL_Quit();
 }
 
 bool GameApp::Initialize(){
@@ -20,7 +25,6 @@ bool GameApp::Initialize(){
     GameApp::window = SDL_CreateWindow("Brine & Beyond", GameApp::window_width, GameApp::window_height, 0);
     if (!GameApp::window) {
         SDL_Log("Couldn't create window: %s", SDL_GetError());
-        SDL_Quit();
         return false;
     }
     return true;
@@ -35,8 +39,6 @@ void GameApp::Running(){
             }
         }
     }
-    SDL_DestroyWindow(GameApp::window);
-    SDL_Quit();
 }
 
 void GameApp::Quit(){
