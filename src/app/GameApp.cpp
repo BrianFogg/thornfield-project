@@ -28,14 +28,17 @@ bool GameApp::Initialize(){
 
 void GameApp::Running(){
     SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_EVENT_QUIT) {
-            GameApp::Quit();
+    while (running){
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                GameApp::Quit();
+            }
         }
     }
+    SDL_DestroyWindow(GameApp::window);
+    SDL_Quit();
 }
 
 void GameApp::Quit(){
-    SDL_DestroyWindow(GameApp::window);
-    SDL_Quit();
+    running = false;
 }
