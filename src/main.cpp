@@ -11,4 +11,6 @@ int main(int argc, char* argv[])
     }
     
     game.Running();
+
+    return 0;
 }

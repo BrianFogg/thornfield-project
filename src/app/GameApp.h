@@ -13,5 +13,6 @@ public:
     ~GameApp();
     bool Initialize();
     void Running();
+    void Render();
     void Quit();
 };

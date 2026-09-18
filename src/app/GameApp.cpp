@@ -1,5 +1,4 @@
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 #include "GameApp.h"
 
 GameApp::GameApp(int window_width,int window_height){
@@ -8,6 +7,10 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
+    if (renderer) {
+        SDL_DestroyRenderer(renderer);
+        renderer = nullptr;
+    }
     if (window) {
         SDL_DestroyWindow(window);
         window = nullptr;
@@ -27,6 +30,13 @@ bool GameApp::Initialize(){
         SDL_Log("Couldn't create window: %s", SDL_GetError());
         return false;
     }
+
+    GameApp::renderer = SDL_CreateRenderer(window,nullptr);
+    if (!GameApp::renderer) {
+        SDL_Log("Couldn't create renderer: %s", SDL_GetError());
+        return false;
+    }
+
     return true;
 }
 
@@ -38,7 +48,14 @@ void GameApp::Running(){
                 GameApp::Quit();
             }
         }
+    GameApp::Render();
     }
+}
+
+void GameApp::Render(){
+    SDL_SetRenderDrawColor(GameApp::renderer,15,15,15,255);
+    SDL_RenderClear(GameApp::renderer);
+    SDL_RenderPresent(GameApp::renderer);
 }
 
 void GameApp::Quit(){
