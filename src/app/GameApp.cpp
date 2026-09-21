@@ -53,9 +53,14 @@ void GameApp::Running(){
 }
 
 void GameApp::Render(){
-    SDL_SetRenderDrawColor(GameApp::renderer,15,15,15,255);
-    SDL_RenderClear(GameApp::renderer);
-    SDL_RenderPresent(GameApp::renderer);
+    SDL_SetRenderDrawColor(renderer,15,15,15,255);
+    SDL_RenderClear(renderer);
+
+    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+    SDL_FRect rectangle{100.0f, 100.0f, 50.0f, 50.0f};
+    SDL_RenderFillRect(renderer,&rectangle);
+
+    SDL_RenderPresent(renderer);
 }
 
 void GameApp::Quit(){
