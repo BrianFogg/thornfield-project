@@ -22,3 +22,4 @@ Add a more detailed description of the project here.
 ### Mac
 1. cmake --preset mac-debug (Set Preset)
 2. cmake --build --preset mac-debug (Build)
+3. ./build/mac/brine-and-beyond (Run)
