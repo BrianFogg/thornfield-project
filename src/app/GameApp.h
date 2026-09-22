@@ -8,11 +8,18 @@ private:
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     bool running = true;
+
+    float player_x = 100.0f;
+    float player_y = 100.0f;
+    float player_width = 50.0f;
+    float player_height = 50.0f;
+
 public:
     GameApp(int window_width,int window_height);
     ~GameApp();
     bool Initialize();
     void Running();
     void Render();
+    void Update();
     void Quit();
 };
