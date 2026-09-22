@@ -13,6 +13,7 @@ private:
     float player_y = 100.0f;
     float player_width = 50.0f;
     float player_height = 50.0f;
+    float player_speed = 1.0f;
 
 public:
     GameApp(int window_width,int window_height);

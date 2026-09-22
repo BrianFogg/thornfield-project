@@ -48,6 +48,7 @@ void GameApp::Running(){
                 GameApp::Quit();
             }
         }
+    GameApp::Update();
     GameApp::Render();
     }
 }
@@ -64,6 +65,13 @@ void GameApp::Render(){
 }
 
 void GameApp::Update(){
+
+    const bool* keyboard_state = SDL_GetKeyboardState(nullptr);
+
+    if (keyboard_state[SDL_SCANCODE_W]) {player_y -= player_speed;}
+    if (keyboard_state[SDL_SCANCODE_S]) {player_y += player_speed;}
+    if (keyboard_state[SDL_SCANCODE_A]) {player_x -= player_speed;}
+    if (keyboard_state[SDL_SCANCODE_D]) {player_x += player_speed;}
 
 }
 
