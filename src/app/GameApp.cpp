@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include "GameApp.h"
+#include <cmath>
 
 GameApp::GameApp(int window_width,int window_height){
     GameApp::window_width = window_width;
@@ -42,13 +43,18 @@ bool GameApp::Initialize(){
 
 void GameApp::Running(){
     SDL_Event event;
+    Uint64 previous_tick = SDL_GetTicksNS();
     while (running){
+        Uint64 current_tick = SDL_GetTicksNS();
+        Uint64 elapsed_tick = current_tick - previous_tick;
+        float delta_time = elapsed_tick / 1000000000.0;
+        previous_tick = current_tick; 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 GameApp::Quit();
             }
         }
-    GameApp::Update();
+    GameApp::Update(delta_time);
     GameApp::Render();
     }
 }
@@ -64,14 +70,31 @@ void GameApp::Render(){
     SDL_RenderPresent(renderer);
 }
 
-void GameApp::Update(){
+void GameApp::Update(float delta_time){
 
     const bool* keyboard_state = SDL_GetKeyboardState(nullptr);
 
-    if (keyboard_state[SDL_SCANCODE_W]) {player_y -= player_speed;}
-    if (keyboard_state[SDL_SCANCODE_S]) {player_y += player_speed;}
-    if (keyboard_state[SDL_SCANCODE_A]) {player_x -= player_speed;}
-    if (keyboard_state[SDL_SCANCODE_D]) {player_x += player_speed;}
+    float direction_x = 0;
+    float direction_y = 0;
+
+    if (keyboard_state[SDL_SCANCODE_W]) {direction_y = -1;}
+    if (keyboard_state[SDL_SCANCODE_S]) {direction_y = 1;}
+    if (keyboard_state[SDL_SCANCODE_A]) {direction_x = -1;}
+    if (keyboard_state[SDL_SCANCODE_D]) {direction_x = 1;}
+
+    float length = std::sqrt(((direction_x * direction_x) + (direction_y * direction_y)));
+    if (length > 0){
+        direction_x = direction_x / length;
+        direction_y = direction_y / length;
+    }
+
+    player_x += direction_x * player_speed * delta_time;
+    player_y += direction_y * player_speed * delta_time;
+
+    if (player_x < 0) {player_x = 0;}
+    if (player_y < 0) {player_y = 0;}
+    if (player_x + player_width > window_width){player_x = window_width - player_width;}
+    if (player_y + player_height > window_height){player_y = window_height - player_height;}
 
 }
 
