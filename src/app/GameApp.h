@@ -7,6 +7,7 @@ private:
     int window_height;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
+    SDL_Texture* player_texture = nullptr;
     bool running = true;
 
     float player_x = 100.0f;
@@ -22,5 +23,6 @@ public:
     void Running();
     void Render();
     void Update(float delta_time);
+    void ProcessEvents();
     void Quit();
 };

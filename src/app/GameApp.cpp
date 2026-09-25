@@ -8,6 +8,10 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
+    if (player_texture) {
+        SDL_DestroyTexture(player_texture);
+        player_texture = nullptr;
+    }
     if (renderer) {
         SDL_DestroyRenderer(renderer);
         renderer = nullptr;
@@ -42,20 +46,24 @@ bool GameApp::Initialize(){
 }
 
 void GameApp::Running(){
-    SDL_Event event;
     Uint64 previous_tick = SDL_GetTicksNS();
     while (running){
         Uint64 current_tick = SDL_GetTicksNS();
         Uint64 elapsed_tick = current_tick - previous_tick;
         float delta_time = elapsed_tick / 1000000000.0;
         previous_tick = current_tick; 
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                GameApp::Quit();
-            }
-        }
+        GameApp::ProcessEvents();
     GameApp::Update(delta_time);
     GameApp::Render();
+    }
+}
+
+void GameApp::ProcessEvents(){
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_QUIT) {
+            GameApp::Quit();
+        }
     }
 }
 
