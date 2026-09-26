@@ -51,10 +51,11 @@ void GameApp::Running(){
         Uint64 current_tick = SDL_GetTicksNS();
         Uint64 elapsed_tick = current_tick - previous_tick;
         float delta_time = elapsed_tick / 1000000000.0;
-        previous_tick = current_tick; 
+        previous_tick = current_tick;
+        
         GameApp::ProcessEvents();
-    GameApp::Update(delta_time);
-    GameApp::Render();
+        GameApp::Update(delta_time);
+        GameApp::Render();
     }
 }
 
