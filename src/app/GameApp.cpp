@@ -42,6 +42,18 @@ bool GameApp::Initialize(){
         return false;
     }
 
+    SDL_Surface* sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_idle.png");
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return false;
+    }
+
+    GameApp::player_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!GameApp::player_texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return false;
+    }
     return true;
 }
 
@@ -69,12 +81,11 @@ void GameApp::ProcessEvents(){
 }
 
 void GameApp::Render(){
-    SDL_SetRenderDrawColor(renderer,15,15,15,255);
+    SDL_SetRenderDrawColor(renderer, 15,15, 15, 255);
     SDL_RenderClear(renderer);
 
-    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
-    SDL_FRect rectangle{player_x, player_y, player_width, player_height};
-    SDL_RenderFillRect(renderer,&rectangle);
+    SDL_FRect destination{player_x, player_y, player_width, player_height};
+    SDL_RenderTexture(renderer,player_texture,nullptr,&destination);
 
     SDL_RenderPresent(renderer);
 }

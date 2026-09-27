@@ -12,8 +12,8 @@ private:
 
     float player_x = 100.0f;
     float player_y = 100.0f;
-    float player_width = 50.0f;
-    float player_height = 50.0f;
+    float player_width = 64.0f;
+    float player_height = 64.0f;
     float player_speed = 200.0f;
 
 public:
