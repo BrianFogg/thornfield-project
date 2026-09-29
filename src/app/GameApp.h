@@ -14,7 +14,8 @@ private:
     int window_height;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
-    SDL_Texture* player_texture = nullptr;
+    SDL_Texture* player_idle_texture = nullptr;
+    SDL_Texture* player_walk_down_texture = nullptr;
     bool running = true;
 
     float player_x = 100.0f;
@@ -22,6 +23,10 @@ private:
     float player_width = 64.0f;
     float player_height = 64.0f;
     float player_speed = 200.0f;
+
+    int current_animation_frame = 0;
+    float animation_timer = 0.0f;
+    float animation_frame_duration = 0.12;
 
     Obstacle obstacle{300.0f,200.0f};
 

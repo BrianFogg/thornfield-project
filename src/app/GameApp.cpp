@@ -8,9 +8,13 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
-    if (player_texture) {
-        SDL_DestroyTexture(player_texture);
-        player_texture = nullptr;
+    if (player_idle_texture) {
+        SDL_DestroyTexture(player_idle_texture);
+        player_idle_texture = nullptr;
+    }
+    if (player_walk_down_texture) {
+        SDL_DestroyTexture(player_walk_down_texture);
+        player_walk_down_texture = nullptr;
     }
     if (renderer) {
         SDL_DestroyRenderer(renderer);
@@ -48,9 +52,22 @@ bool GameApp::Initialize(){
         return false;
     }
 
-    GameApp::player_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    GameApp::player_idle_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
     SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_texture) {
+    if (!GameApp::player_idle_texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return false;
+    }
+
+    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_down_sheet.png");
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return false;
+    }
+
+    GameApp::player_walk_down_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!GameApp::player_walk_down_texture) {
         SDL_Log("Couldn't create texture: %s", SDL_GetError());
         return false;
     }
@@ -89,8 +106,9 @@ void GameApp::Render(){
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
     SDL_RenderFillRect(renderer, &obstacle_destination);
 
+    SDL_FRect sprite_rectangle{64.0f * current_animation_frame, 0, 64, 64};
     SDL_FRect player_destination{player_x, player_y, player_width, player_height};
-    SDL_RenderTexture(renderer,player_texture,nullptr,&player_destination);
+    SDL_RenderTexture(renderer,player_walk_down_texture,&sprite_rectangle,&player_destination);
 
     SDL_RenderPresent(renderer);
 }
@@ -122,6 +140,16 @@ void GameApp::Update(float delta_time){
     float previous_y = player_y;
     player_y += direction_y * player_speed * delta_time;
     if (Check_Obstacle_Overlap()) {player_y = previous_y;}
+
+    //Animation iterator
+    animation_timer += delta_time;
+    if (animation_timer >= animation_frame_duration){
+        current_animation_frame+=1;
+        animation_timer = 0;
+        if (current_animation_frame == 4){
+            current_animation_frame = 0;
+        }
+    }
 
     //Player Edge Check
     if (player_x < 0) {player_x = 0;}
