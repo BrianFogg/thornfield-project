@@ -8,13 +8,21 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
-    if (player_idle_texture) {
-        SDL_DestroyTexture(player_idle_texture);
-        player_idle_texture = nullptr;
-    }
     if (player_walk_down_texture) {
         SDL_DestroyTexture(player_walk_down_texture);
         player_walk_down_texture = nullptr;
+    }
+    if (player_walk_up_texture) {
+        SDL_DestroyTexture(player_walk_up_texture);
+        player_walk_up_texture = nullptr;
+    }
+    if (player_walk_left_texture) {
+        SDL_DestroyTexture(player_walk_left_texture);
+        player_walk_left_texture = nullptr;
+    }
+    if (player_walk_right_texture) {
+        SDL_DestroyTexture(player_walk_right_texture);
+        player_walk_right_texture = nullptr;
     }
     if (renderer) {
         SDL_DestroyRenderer(renderer);
@@ -46,20 +54,7 @@ bool GameApp::Initialize(){
         return false;
     }
 
-    SDL_Surface* sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_idle.png");
-    if (!sdl_surface) {
-        SDL_Log("Couldn't create surface: %s", SDL_GetError());
-        return false;
-    }
-
-    GameApp::player_idle_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
-    SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_idle_texture) {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        return false;
-    }
-
-    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_down_sheet.png");
+    SDL_Surface* sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_down_sheet.png");
     if (!sdl_surface) {
         SDL_Log("Couldn't create surface: %s", SDL_GetError());
         return false;
@@ -68,6 +63,45 @@ bool GameApp::Initialize(){
     GameApp::player_walk_down_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
     SDL_DestroySurface(sdl_surface);
     if (!GameApp::player_walk_down_texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return false;
+    }
+
+    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_up_sheet.png");
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return false;
+    }
+
+    GameApp::player_walk_up_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!GameApp::player_walk_up_texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return false;
+    }
+
+    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_left_sheet.png");
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return false;
+    }
+
+    GameApp::player_walk_left_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!GameApp::player_walk_left_texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return false;
+    }
+
+    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_right_sheet.png");
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return false;
+    }
+
+    GameApp::player_walk_right_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!GameApp::player_walk_right_texture) {
         SDL_Log("Couldn't create texture: %s", SDL_GetError());
         return false;
     }
@@ -101,14 +135,29 @@ void GameApp::Render(){
     SDL_SetRenderDrawColor(renderer, 15,15, 15, 255);
     SDL_RenderClear(renderer);
 
-
     SDL_FRect obstacle_destination{obstacle.x, obstacle.y, obstacle.width, obstacle.height};
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
     SDL_RenderFillRect(renderer, &obstacle_destination);
 
-    SDL_FRect sprite_rectangle{64.0f * current_animation_frame, 0, 64, 64};
+    SDL_FRect sprite_rectangle{0, 0, 64, 64};
+    if (player_is_moving){
+        sprite_rectangle = {64.0f * current_animation_frame, 0, 64, 64};
+    }
     SDL_FRect player_destination{player_x, player_y, player_width, player_height};
-    SDL_RenderTexture(renderer,player_walk_down_texture,&sprite_rectangle,&player_destination);
+    switch(player_direction){
+        case Direction::Down:
+                SDL_RenderTexture(renderer,player_walk_down_texture,&sprite_rectangle,&player_destination);
+                break;
+            case Direction::Up:
+                SDL_RenderTexture(renderer,player_walk_up_texture,&sprite_rectangle,&player_destination);
+                break;
+            case Direction::Left:
+                SDL_RenderTexture(renderer,player_walk_left_texture,&sprite_rectangle,&player_destination);
+                break;
+            case Direction::Right:
+                SDL_RenderTexture(renderer,player_walk_right_texture,&sprite_rectangle,&player_destination);
+                break;
+    }
 
     SDL_RenderPresent(renderer);
 }
@@ -119,11 +168,13 @@ void GameApp::Update(float delta_time){
 
     float direction_x = 0;
     float direction_y = 0;
+    float starting_x = player_x;
+    float starting_y = player_y;
 
-    if (keyboard_state[SDL_SCANCODE_W]) {direction_y = -1;}
-    if (keyboard_state[SDL_SCANCODE_S]) {direction_y = 1;}
-    if (keyboard_state[SDL_SCANCODE_A]) {direction_x = -1;}
-    if (keyboard_state[SDL_SCANCODE_D]) {direction_x = 1;}
+    if (keyboard_state[SDL_SCANCODE_W]) {direction_y = -1;player_direction=Direction::Up;}
+    if (keyboard_state[SDL_SCANCODE_S]) {direction_y = 1;player_direction=Direction::Down;}
+    if (keyboard_state[SDL_SCANCODE_A]) {direction_x = -1;player_direction=Direction::Left;}
+    if (keyboard_state[SDL_SCANCODE_D]) {direction_x = 1;player_direction=Direction::Right;}
 
     float length = std::sqrt(((direction_x * direction_x) + (direction_y * direction_y)));
     if (length > 0){
@@ -141,21 +192,27 @@ void GameApp::Update(float delta_time){
     player_y += direction_y * player_speed * delta_time;
     if (Check_Obstacle_Overlap()) {player_y = previous_y;}
 
-    //Animation iterator
-    animation_timer += delta_time;
-    if (animation_timer >= animation_frame_duration){
-        current_animation_frame+=1;
-        animation_timer = 0;
-        if (current_animation_frame == 4){
-            current_animation_frame = 0;
-        }
-    }
-
     //Player Edge Check
     if (player_x < 0) {player_x = 0;}
     if (player_y < 0) {player_y = 0;}
     if (player_x + player_width > window_width){player_x = window_width - player_width;}
     if (player_y + player_height > window_height){player_y = window_height - player_height;}
+
+    //Animation iterator
+    player_is_moving = starting_x != player_x || starting_y != player_y;
+    if (player_is_moving){
+        animation_timer += delta_time;
+        if (animation_timer >= animation_frame_duration){
+            current_animation_frame+=1;
+            animation_timer = 0;
+            if (current_animation_frame == 4){
+                current_animation_frame = 0;
+            }
+        }
+    }else{
+        current_animation_frame = 0;
+        animation_timer = 0;
+    }
 
 }
 
