@@ -84,8 +84,13 @@ void GameApp::Render(){
     SDL_SetRenderDrawColor(renderer, 15,15, 15, 255);
     SDL_RenderClear(renderer);
 
-    SDL_FRect destination{player_x, player_y, player_width, player_height};
-    SDL_RenderTexture(renderer,player_texture,nullptr,&destination);
+
+    SDL_FRect obstacle_destination{obstacle.x, obstacle.y, obstacle.width, obstacle.height};
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    SDL_RenderFillRect(renderer, &obstacle_destination);
+
+    SDL_FRect player_destination{player_x, player_y, player_width, player_height};
+    SDL_RenderTexture(renderer,player_texture,nullptr,&player_destination);
 
     SDL_RenderPresent(renderer);
 }
@@ -108,9 +113,17 @@ void GameApp::Update(float delta_time){
         direction_y = direction_y / length;
     }
 
+    // Horizontal movement
+    float previous_x = player_x;
     player_x += direction_x * player_speed * delta_time;
-    player_y += direction_y * player_speed * delta_time;
+    if (Check_Obstacle_Overlap()) {player_x = previous_x;}
 
+    // Vertical movement
+    float previous_y = player_y;
+    player_y += direction_y * player_speed * delta_time;
+    if (Check_Obstacle_Overlap()) {player_y = previous_y;}
+
+    //Player Edge Check
     if (player_x < 0) {player_x = 0;}
     if (player_y < 0) {player_y = 0;}
     if (player_x + player_width > window_width){player_x = window_width - player_width;}
@@ -121,3 +134,13 @@ void GameApp::Update(float delta_time){
 void GameApp::Quit(){
     running = false;
 }
+
+//Obstacle Check
+bool GameApp::Check_Obstacle_Overlap(){
+    if (player_x < obstacle.x + obstacle.width &&
+        player_x + player_width > obstacle.x &&
+        player_y < obstacle.y + obstacle.height &&
+        player_y + player_height > obstacle.y) 
+            {return true;}
+    return false;
+};
