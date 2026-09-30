@@ -42,6 +42,11 @@ private:
 
     Obstacle obstacle{300.0f,200.0f};
 
+    float camera_x = 0.0f;
+    float camera_y = 0.0f;
+    float world_width = 2000.0f;
+    float world_height = 1500.0f;
+
 public:
     GameApp(int window_width,int window_height);
     ~GameApp();

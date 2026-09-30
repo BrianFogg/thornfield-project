@@ -135,7 +135,7 @@ void GameApp::Render(){
     SDL_SetRenderDrawColor(renderer, 15,15, 15, 255);
     SDL_RenderClear(renderer);
 
-    SDL_FRect obstacle_destination{obstacle.x, obstacle.y, obstacle.width, obstacle.height};
+    SDL_FRect obstacle_destination{obstacle.x - camera_x, obstacle.y- camera_y, obstacle.width, obstacle.height};
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
     SDL_RenderFillRect(renderer, &obstacle_destination);
 
@@ -143,7 +143,7 @@ void GameApp::Render(){
     if (player_is_moving){
         sprite_rectangle = {64.0f * current_animation_frame, 0, 64, 64};
     }
-    SDL_FRect player_destination{player_x, player_y, player_width, player_height};
+    SDL_FRect player_destination{player_x - camera_x, player_y - camera_y, player_width, player_height};
     switch(player_direction){
         case Direction::Down:
                 SDL_RenderTexture(renderer,player_walk_down_texture,&sprite_rectangle,&player_destination);
@@ -195,8 +195,16 @@ void GameApp::Update(float delta_time){
     //Player Edge Check
     if (player_x < 0) {player_x = 0;}
     if (player_y < 0) {player_y = 0;}
-    if (player_x + player_width > window_width){player_x = window_width - player_width;}
-    if (player_y + player_height > window_height){player_y = window_height - player_height;}
+    if (player_x + player_width > world_width){player_x = world_width - player_width;}
+    if (player_y + player_height > world_height){player_y = world_height - player_height;}
+
+    //Move Camera
+    camera_x = (player_x + player_width / 2.0f) - window_width / 2.0f;
+    camera_y = (player_y + player_height / 2.0f) - window_height / 2.0f;
+    if (camera_x < 0) {camera_x = 0;}
+    if (camera_y < 0) {camera_y = 0;}
+    if (camera_x >= world_width - window_width){camera_x = world_width - window_width;}
+    if (camera_y >= world_height - window_height){camera_y = world_height - window_height;}
 
     //Animation iterator
     player_is_moving = starting_x != player_x || starting_y != player_y;
