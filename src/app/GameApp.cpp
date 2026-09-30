@@ -140,11 +140,11 @@ void GameApp::Render(){
     SDL_RenderFillRect(renderer, &obstacle_destination);
 
     SDL_FRect sprite_rectangle{0, 0, 64, 64};
-    if (player_is_moving){
-        sprite_rectangle = {64.0f * current_animation_frame, 0, 64, 64};
+    if (player.IsMoving()){
+        sprite_rectangle = {64.0f * player.GetAnimationFrame(), 0, 64, 64};
     }
-    SDL_FRect player_destination{player_x - camera_x, player_y - camera_y, player_width, player_height};
-    switch(player_direction){
+    SDL_FRect player_destination{player.GetX() - camera_x, player.GetY() - camera_y, player.GetWidth(), player.GetHeight()};
+    switch(player.GetDirection()){
         case Direction::Down:
                 SDL_RenderTexture(renderer,player_walk_down_texture,&sprite_rectangle,&player_destination);
                 break;
@@ -168,13 +168,13 @@ void GameApp::Update(float delta_time){
 
     float direction_x = 0;
     float direction_y = 0;
-    float starting_x = player_x;
-    float starting_y = player_y;
+    float starting_x = player.GetX();
+    float starting_y = player.GetY();
 
-    if (keyboard_state[SDL_SCANCODE_W]) {direction_y = -1;player_direction=Direction::Up;}
-    if (keyboard_state[SDL_SCANCODE_S]) {direction_y = 1;player_direction=Direction::Down;}
-    if (keyboard_state[SDL_SCANCODE_A]) {direction_x = -1;player_direction=Direction::Left;}
-    if (keyboard_state[SDL_SCANCODE_D]) {direction_x = 1;player_direction=Direction::Right;}
+    if (keyboard_state[SDL_SCANCODE_W]) {direction_y = -1;player.SetDirection(Direction::Up);}
+    if (keyboard_state[SDL_SCANCODE_S]) {direction_y = 1;player.SetDirection(Direction::Down);}
+    if (keyboard_state[SDL_SCANCODE_A]) {direction_x = -1;player.SetDirection(Direction::Left);}
+    if (keyboard_state[SDL_SCANCODE_D]) {direction_x = 1;player.SetDirection(Direction::Right);}
 
     float length = std::sqrt(((direction_x * direction_x) + (direction_y * direction_y)));
     if (length > 0){
@@ -183,43 +183,43 @@ void GameApp::Update(float delta_time){
     }
 
     // Horizontal movement
-    float previous_x = player_x;
-    player_x += direction_x * player_speed * delta_time;
-    if (Check_Obstacle_Overlap()) {player_x = previous_x;}
+    float previous_x = player.GetX();
+    player.SetX(player.GetX() + direction_x * player.GetSpeed() * delta_time);
+    if (Check_Obstacle_Overlap()) {player.SetX(previous_x);}
 
     // Vertical movement
-    float previous_y = player_y;
-    player_y += direction_y * player_speed * delta_time;
-    if (Check_Obstacle_Overlap()) {player_y = previous_y;}
+    float previous_y = player.GetY();
+    player.SetY(player.GetY()+direction_y * player.GetSpeed() * delta_time);
+    if (Check_Obstacle_Overlap()) {player.SetY(previous_y);}
 
     //Player Edge Check
-    if (player_x < 0) {player_x = 0;}
-    if (player_y < 0) {player_y = 0;}
-    if (player_x + player_width > world_width){player_x = world_width - player_width;}
-    if (player_y + player_height > world_height){player_y = world_height - player_height;}
+    if (player.GetX() < 0) {player.SetX(0);}
+    if (player.GetY() < 0) {player.SetY(0);}
+    if (player.GetX() + player.GetWidth() > world_width){player.SetX(world_width - player.GetWidth());}
+    if (player.GetY() + player.GetHeight() > world_height){player.SetY(world_height - player.GetHeight());}
 
     //Move Camera
-    camera_x = (player_x + player_width / 2.0f) - window_width / 2.0f;
-    camera_y = (player_y + player_height / 2.0f) - window_height / 2.0f;
+    camera_x = (player.GetX() + player.GetWidth() / 2.0f) - window_width / 2.0f;
+    camera_y = (player.GetY() + player.GetHeight() / 2.0f) - window_height / 2.0f;
     if (camera_x < 0) {camera_x = 0;}
     if (camera_y < 0) {camera_y = 0;}
     if (camera_x >= world_width - window_width){camera_x = world_width - window_width;}
     if (camera_y >= world_height - window_height){camera_y = world_height - window_height;}
 
     //Animation iterator
-    player_is_moving = starting_x != player_x || starting_y != player_y;
-    if (player_is_moving){
-        animation_timer += delta_time;
-        if (animation_timer >= animation_frame_duration){
-            current_animation_frame+=1;
-            animation_timer = 0;
-            if (current_animation_frame == 4){
-                current_animation_frame = 0;
+    player.SetMoving(starting_x != player.GetX() || starting_y != player.GetY());
+    if (player.IsMoving()){
+        player.SetAnimationTimer(player.GetAnimationTimer() + delta_time);
+        if (player.GetAnimationTimer() >= player.GetAnimationFrameDuration()){
+            player.SetAnimationFrame(player.GetAnimationFrame() + 1);
+            player.SetAnimationTimer(0);
+            if (player.GetAnimationFrame() == 4){
+                player.SetAnimationFrame(0);
             }
         }
     }else{
-        current_animation_frame = 0;
-        animation_timer = 0;
+        player.SetAnimationFrame(0);
+        player.SetAnimationTimer(0);
     }
 
 }
@@ -230,10 +230,10 @@ void GameApp::Quit(){
 
 //Obstacle Check
 bool GameApp::Check_Obstacle_Overlap(){
-    if (player_x < obstacle.x + obstacle.width &&
-        player_x + player_width > obstacle.x &&
-        player_y < obstacle.y + obstacle.height &&
-        player_y + player_height > obstacle.y) 
+    if (player.GetX() < obstacle.x + obstacle.width &&
+        player.GetX() + player.GetWidth() > obstacle.x &&
+        player.GetY() < obstacle.y + obstacle.height &&
+        player.GetY() + player.GetHeight() > obstacle.y) 
             {return true;}
     return false;
 };
