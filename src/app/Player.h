@@ -24,7 +24,6 @@ private:
 public:
     Player() = default;
 
-    float GetSpeed() const {return player_speed;}
     float GetWidth() const {return width;}
     float GetHeight() const {return height;}
     float GetX() const {return x;}
@@ -38,8 +37,9 @@ public:
     void SetY(float new_y) {y = new_y;}
     void SetDirection(Direction new_direction) {player_direction = new_direction;}
     void SetMoving(bool moving) {player_is_moving = moving;}
-    void MoveX(float amount);
-    void MoveY(float amount);
+    void MoveX(float direction_x, float delta_time);
+    void MoveY(float direction_y, float delta_time);
 
     void UpdateAnimation(float delta_time);
+    void ClampToWorld(float world_width, float world_height);
 };

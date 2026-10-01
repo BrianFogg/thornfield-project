@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include "Player.h"
+#include "Camera.h"
 
 struct Obstacle{
         float x = 0.0f;
@@ -23,11 +24,10 @@ private:
     SDL_Texture* player_walk_right_texture = nullptr;
 
     Player player;
+    Camera camera;
 
     Obstacle obstacle{300.0f,200.0f};
 
-    float camera_x = 0.0f;
-    float camera_y = 0.0f;
     float world_width = 2000.0f;
     float world_height = 1500.0f;
 

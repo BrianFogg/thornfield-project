@@ -9,5 +9,6 @@ add_executable(brine-and-beyond
     src/main.cpp
     src/app/GameApp.cpp
     src/app/Player.cpp
+    src/app/Camera.cpp
 )
 target_link_libraries(brine-and-beyond PRIVATE SDL3::SDL3)
