@@ -208,19 +208,7 @@ void GameApp::Update(float delta_time){
 
     //Animation iterator
     player.SetMoving(starting_x != player.GetX() || starting_y != player.GetY());
-    if (player.IsMoving()){
-        player.SetAnimationTimer(player.GetAnimationTimer() + delta_time);
-        if (player.GetAnimationTimer() >= player.GetAnimationFrameDuration()){
-            player.SetAnimationFrame(player.GetAnimationFrame() + 1);
-            player.SetAnimationTimer(0);
-            if (player.GetAnimationFrame() == 4){
-                player.SetAnimationFrame(0);
-            }
-        }
-    }else{
-        player.SetAnimationFrame(0);
-        player.SetAnimationTimer(0);
-    }
+    player.UpdateAnimation(delta_time);
 
 }
 

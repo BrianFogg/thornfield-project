@@ -8,5 +8,6 @@ find_package(SDL3 CONFIG REQUIRED)
 add_executable(brine-and-beyond
     src/main.cpp
     src/app/GameApp.cpp
+    src/app/Player.cpp
 )
 target_link_libraries(brine-and-beyond PRIVATE SDL3::SDL3)

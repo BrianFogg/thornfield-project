@@ -33,14 +33,13 @@ public:
     Direction GetDirection() const {return player_direction;}
 
     int GetAnimationFrame() const {return current_animation_frame;}
-    float GetAnimationTimer() const {return animation_timer;}
-    float GetAnimationFrameDuration() const {return animation_frame_duration;}
 
     void SetX(float new_x) {x = new_x;}
     void SetY(float new_y) {y = new_y;}
     void SetDirection(Direction new_direction) {player_direction = new_direction;}
     void SetMoving(bool moving) {player_is_moving = moving;}
+    void MoveX(float amount);
+    void MoveY(float amount);
 
-    void SetAnimationFrame(int frame){current_animation_frame = frame;}
-    void SetAnimationTimer(float timer){animation_timer = timer;}
+    void UpdateAnimation(float delta_time);
 };
