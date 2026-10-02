@@ -4,11 +4,9 @@
 
 int main(int argc, char* argv[])
 {
-    GameApp game(800, 600);
+    GameApp game(1200, 800);
 
-    if (!game.Initialize()){
-        return 1;
-    }
+    if (!game.Initialize()){return 1;}
     
     game.Running();
 

@@ -1,6 +1,15 @@
 #pragma once
 #include <string>
+#include <vector>
 
+struct WorldObject {
+    std::string type;
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    bool collidable = false;
+};
 
 class Island{
     private:
@@ -14,6 +23,7 @@ class Island{
         float player_spawn_y = 0.0f;
 
         int tile_size = 0;
+        std::vector<WorldObject> objects;
 
     public:
         Island() = default;
@@ -30,4 +40,5 @@ class Island{
         int GetTileSize() const {return tile_size;}
 
         bool LoadFromFile(const std::string& file_path);
+        const std::vector<WorldObject>& GetObjects() const { return objects; }
     };

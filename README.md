@@ -10,7 +10,7 @@ Add a more detailed description of the project here.
 ## Tech Stack
 
 - **Language: C++/Python** 
-- **Framework: SDL3** 
+- **Framework: SDL3, nlohmann_json** 
 
 
 ## Build Instructions

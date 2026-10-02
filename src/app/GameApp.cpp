@@ -62,6 +62,16 @@ bool GameApp::Initialize(){
         return false;
     }
 
+    bool isIslandLoaded = island.LoadFromFile("data/islands/big_foot_island.json");
+    if (!isIslandLoaded){return false;}
+    
+    // Set player starting position from island JSON
+    player.SetX(island.GetPlayerSpawnX());
+    player.SetY(island.GetPlayerSpawnY());
+
+    grass_texture = LoadTexture(island.GetTerrainPath().c_str());
+    if (!grass_texture) {return false;}
+
     player_walk_down_texture = LoadTexture("assets/sprites/player/arc_walk_down_sheet.png");
     if (!player_walk_down_texture) {return false;}
 
@@ -73,9 +83,6 @@ bool GameApp::Initialize(){
 
     player_walk_right_texture = LoadTexture("assets/sprites/player/arc_walk_right_sheet.png");
     if (!player_walk_right_texture) {return false;}
-
-    grass_texture = LoadTexture("assets/tiles/terrain/lush_grass_01.png");
-    if (!grass_texture) {return false;}
 
     crate_texture = LoadTexture("assets/items/crate.png");
     if (!crate_texture) {return false;}
@@ -111,16 +118,28 @@ void GameApp::Render(){
     SDL_RenderClear(renderer);
 
     //Render grass world
-    for (int tile_y = 0; tile_y < world_height; tile_y += 64) {
-        for (int tile_x = 0; tile_x < world_width; tile_x += 64) {
-            SDL_FRect grass_destination{tile_x - camera.GetX(),tile_y - camera.GetY(),64.0f,64.0f};
+    float tile_size = static_cast<float>(island.GetTileSize());
+    for (int tile_y = 0; tile_y < island.GetWorldHeight(); tile_y += island.GetTileSize()) {
+        for (int tile_x = 0; tile_x < island.GetWorldWidth(); tile_x += island.GetTileSize()) {
+            SDL_FRect grass_destination{tile_x - camera.GetX(),tile_y - camera.GetY(),tile_size,tile_size};
             SDL_RenderTexture(renderer, grass_texture, nullptr, &grass_destination);
         }
     }
 
-    //Render Crate
-    SDL_FRect obstacle_destination{obstacle.x - camera.GetX(), obstacle.y- camera.GetY(), obstacle.width, obstacle.height};
-    SDL_RenderTexture(renderer, crate_texture, nullptr, &obstacle_destination);
+    //Render Objects
+    const std::vector<WorldObject>& objects = island.GetObjects();
+    for (std::size_t o = 0; o < objects.size();o++){
+        const WorldObject& object = objects.at(o);
+        SDL_FRect object_destination{
+            object.x - camera.GetX(),
+            object.y - camera.GetY(),
+            object.width,
+            object.height
+        };
+        if (object.type == "crate"){
+            SDL_RenderTexture(renderer, crate_texture, nullptr, &object_destination);
+        }
+    }
 
     //Render Player
     SDL_FRect sprite_rectangle{0, 0, 64, 64};
@@ -177,14 +196,14 @@ void GameApp::Update(float delta_time){
     if (Check_Obstacle_Overlap()) {player.SetY(previous_y);}
 
     //Player Edge Check
-    player.ClampToWorld(world_width,world_height);
+    player.ClampToWorld(island.GetWorldWidth(),island.GetWorldHeight());
 
     //Move Camera
     camera.Follow(
         player.GetX() + player.GetWidth() / 2.0f,
         player.GetY() + player.GetHeight() / 2.0f,
-        world_width,
-        world_height,
+        island.GetWorldWidth(),
+        island.GetWorldHeight(),
         static_cast<float>(window_width),
         static_cast<float>(window_height)
     );
@@ -201,11 +220,16 @@ void GameApp::Quit(){
 
 //Obstacle Check
 bool GameApp::Check_Obstacle_Overlap(){
-    if (player.GetX() < obstacle.x + obstacle.width &&
-        player.GetX() + player.GetWidth() > obstacle.x &&
-        player.GetY() < obstacle.y + obstacle.height &&
-        player.GetY() + player.GetHeight() > obstacle.y) 
-            {return true;}
+    const std::vector<WorldObject>& objects = island.GetObjects();
+    for (std::size_t o = 0; o < objects.size();o++){
+        const WorldObject& object = objects.at(o);
+        if (!object.collidable){continue;}
+        if (player.GetX() < object.x + object.width &&
+            player.GetX() + player.GetWidth() > object.x &&
+            player.GetY() < object.y + object.height &&
+            player.GetY() + player.GetHeight() > object.y) 
+                {return true;}
+    }
     return false;
 };
 
