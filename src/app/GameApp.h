@@ -23,6 +23,9 @@ private:
     SDL_Texture* player_walk_left_texture = nullptr;
     SDL_Texture* player_walk_right_texture = nullptr;
 
+    SDL_Texture* grass_texture = nullptr;
+    SDL_Texture* crate_texture = nullptr;
+
     Player player;
     Camera camera;
 
@@ -30,6 +33,8 @@ private:
 
     float world_width = 2000.0f;
     float world_height = 1500.0f;
+
+    SDL_Texture* LoadTexture(const char* path);
 
 public:
     GameApp(int window_width,int window_height);

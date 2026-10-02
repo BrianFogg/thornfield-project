@@ -38,3 +38,6 @@ Thumbs.db
 
 # MAC
 vcpkg_installed/
+
+#Design Ideas
+design_ideas/

@@ -8,6 +8,14 @@ GameApp::GameApp(int window_width,int window_height){
 }
 
 GameApp::~GameApp(){
+    if (crate_texture) {
+        SDL_DestroyTexture(crate_texture);
+        crate_texture = nullptr;
+    }
+    if (grass_texture) {
+        SDL_DestroyTexture(grass_texture);
+        grass_texture = nullptr;
+    }
     if (player_walk_down_texture) {
         SDL_DestroyTexture(player_walk_down_texture);
         player_walk_down_texture = nullptr;
@@ -54,57 +62,24 @@ bool GameApp::Initialize(){
         return false;
     }
 
-    SDL_Surface* sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_down_sheet.png");
-    if (!sdl_surface) {
-        SDL_Log("Couldn't create surface: %s", SDL_GetError());
-        return false;
-    }
+    player_walk_down_texture = LoadTexture("assets/sprites/player/arc_walk_down_sheet.png");
+    if (!player_walk_down_texture) {return false;}
 
-    GameApp::player_walk_down_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
-    SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_walk_down_texture) {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        return false;
-    }
+    player_walk_up_texture = LoadTexture("assets/sprites/player/arc_walk_up_sheet.png");
+    if (!player_walk_up_texture) {return false;}
 
-    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_up_sheet.png");
-    if (!sdl_surface) {
-        SDL_Log("Couldn't create surface: %s", SDL_GetError());
-        return false;
-    }
+    player_walk_left_texture = LoadTexture("assets/sprites/player/arc_walk_left_sheet.png");
+    if (!player_walk_left_texture) {return false;}
 
-    GameApp::player_walk_up_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
-    SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_walk_up_texture) {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        return false;
-    }
+    player_walk_right_texture = LoadTexture("assets/sprites/player/arc_walk_right_sheet.png");
+    if (!player_walk_right_texture) {return false;}
 
-    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_left_sheet.png");
-    if (!sdl_surface) {
-        SDL_Log("Couldn't create surface: %s", SDL_GetError());
-        return false;
-    }
+    grass_texture = LoadTexture("assets/tiles/terrain/lush_grass_01.png");
+    if (!grass_texture) {return false;}
 
-    GameApp::player_walk_left_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
-    SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_walk_left_texture) {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        return false;
-    }
+    crate_texture = LoadTexture("assets/items/crate.png");
+    if (!crate_texture) {return false;}
 
-    sdl_surface = SDL_LoadSurface("assets/sprites/player/arc_walk_right_sheet.png");
-    if (!sdl_surface) {
-        SDL_Log("Couldn't create surface: %s", SDL_GetError());
-        return false;
-    }
-
-    GameApp::player_walk_right_texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
-    SDL_DestroySurface(sdl_surface);
-    if (!GameApp::player_walk_right_texture) {
-        SDL_Log("Couldn't create texture: %s", SDL_GetError());
-        return false;
-    }
     return true;
 }
 
@@ -135,10 +110,19 @@ void GameApp::Render(){
     SDL_SetRenderDrawColor(renderer, 15,15, 15, 255);
     SDL_RenderClear(renderer);
 
-    SDL_FRect obstacle_destination{obstacle.x - camera.GetX(), obstacle.y- camera.GetY(), obstacle.width, obstacle.height};
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-    SDL_RenderFillRect(renderer, &obstacle_destination);
+    //Render grass world
+    for (int tile_y = 0; tile_y < world_height; tile_y += 64) {
+        for (int tile_x = 0; tile_x < world_width; tile_x += 64) {
+            SDL_FRect grass_destination{tile_x - camera.GetX(),tile_y - camera.GetY(),64.0f,64.0f};
+            SDL_RenderTexture(renderer, grass_texture, nullptr, &grass_destination);
+        }
+    }
 
+    //Render Crate
+    SDL_FRect obstacle_destination{obstacle.x - camera.GetX(), obstacle.y- camera.GetY(), obstacle.width, obstacle.height};
+    SDL_RenderTexture(renderer, crate_texture, nullptr, &obstacle_destination);
+
+    //Render Player
     SDL_FRect sprite_rectangle{0, 0, 64, 64};
     if (player.IsMoving()){
         sprite_rectangle = {64.0f * player.GetAnimationFrame(), 0, 64, 64};
@@ -224,3 +208,19 @@ bool GameApp::Check_Obstacle_Overlap(){
             {return true;}
     return false;
 };
+
+SDL_Texture* GameApp::LoadTexture(const char* path){
+    SDL_Surface* sdl_surface = SDL_LoadSurface(path);
+    if (!sdl_surface) {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+        return nullptr;
+    }
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer,sdl_surface);
+    SDL_DestroySurface(sdl_surface);
+    if (!texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return nullptr;
+    }
+    return texture;
+}
