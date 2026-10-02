@@ -1,0 +1,15 @@
+{
+    "id": "big_foot_island",
+    "name": "Big Foot Island",
+
+    "world_width": 2000,
+    "world_height": 1500,
+    "tile_size": 64,
+
+    "player_spawn": {
+        "x": 100,
+        "y": 100
+    },
+
+    "base_terrain": "assets/tiles/terrain/lush_grass_01.png"
+}

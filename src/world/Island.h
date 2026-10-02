@@ -1,0 +1,33 @@
+#pragma once
+#include <string>
+
+
+class Island{
+    private:
+        std::string id;
+        std::string name;
+        std::string terrain_path;
+        
+        float world_width = 0.0f;
+        float world_height = 0.0f; 
+        float player_spawn_x = 0.0f;
+        float player_spawn_y = 0.0f;
+
+        int tile_size = 0;
+
+    public:
+        Island() = default;
+        
+        const std::string& GetId() const {return id;}
+        const std::string& GetName() const {return name;}
+        const std::string& GetTerrainPath() const {return terrain_path;}
+
+        float GetWorldWidth() const {return world_width;}
+        float GetWorldHeight() const {return world_height;}
+        float GetPlayerSpawnX() const {return player_spawn_x;}
+        float GetPlayerSpawnY() const {return player_spawn_y;}
+
+        int GetTileSize() const {return tile_size;}
+
+        bool LoadFromFile(const std::string& file_path);
+    };
