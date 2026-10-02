@@ -35,5 +35,5 @@ public:
     void Update(float delta_time);
     void ProcessEvents();
     void Quit();
-    bool Check_Obstacle_Overlap();
+    bool CheckWorldObjectCollision();
 };

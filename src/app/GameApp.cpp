@@ -188,12 +188,12 @@ void GameApp::Update(float delta_time){
     // Horizontal movement
     float previous_x = player.GetX();
     player.MoveX(direction_x, delta_time);
-    if (Check_Obstacle_Overlap()) {player.SetX(previous_x);}
+    if (CheckWorldObjectCollision()) {player.SetX(previous_x);}
 
     // Vertical movement
     float previous_y = player.GetY();
     player.MoveY(direction_y, delta_time);
-    if (Check_Obstacle_Overlap()) {player.SetY(previous_y);}
+    if (CheckWorldObjectCollision()) {player.SetY(previous_y);}
 
     //Player Edge Check
     player.ClampToWorld(island.GetWorldWidth(),island.GetWorldHeight());
@@ -218,8 +218,8 @@ void GameApp::Quit(){
     running = false;
 }
 
-//Obstacle Check
-bool GameApp::Check_Obstacle_Overlap(){
+//Check Object Collision
+bool GameApp::CheckWorldObjectCollision(){
     const std::vector<WorldObject>& objects = island.GetObjects();
     for (std::size_t o = 0; o < objects.size();o++){
         const WorldObject& object = objects.at(o);
