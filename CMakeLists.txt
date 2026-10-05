@@ -1,18 +1,32 @@
 cmake_minimum_required(VERSION 3.20)
-project(thornfield)
+project(thornfield LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(SDL3 CONFIG REQUIRED)
-find_package(nlohmann_json CONFIG REQUIRED)
+
+add_library(thornfield_core
+    src/world/Farm.cpp
+)
+
+target_include_directories(thornfield_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
 add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
-    src/app/Player.cpp
+    src/app/Peasant.cpp
     src/app/Camera.cpp
-    src/world/Island.cpp
 )
-target_link_libraries(thornfield PRIVATE 
+
+target_include_directories(thornfield PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(thornfield PRIVATE
+    thornfield_core
     SDL3::SDL3
-    nlohmann_json::nlohmann_json)
+)

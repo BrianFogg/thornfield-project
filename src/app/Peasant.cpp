@@ -1,7 +1,7 @@
-#include "Player.h"
+#include "Peasant.h"
 
-void Player::UpdateAnimation(float delta_time) {
-    if (player_is_moving){
+void Peasant::UpdateAnimation(float delta_time) {
+    if (Peasant_is_moving){
         animation_timer +=delta_time;
         if (animation_timer >= animation_frame_duration){
             current_animation_frame +=1;
@@ -16,15 +16,15 @@ void Player::UpdateAnimation(float delta_time) {
     }
 }
 
-void Player::MoveX(float direction_x, float delta_time){
-    x += direction_x * player_speed * delta_time;
+void Peasant::MoveX(float direction_x, float delta_time){
+    x += direction_x * Peasant_speed * delta_time;
 }
 
-void Player::MoveY(float direction_y, float delta_time){
-    y += direction_y * player_speed * delta_time;
+void Peasant::MoveY(float direction_y, float delta_time){
+    y += direction_y * Peasant_speed * delta_time;
 }
 
-void Player::ClampToWorld(float world_width, float world_height) {
+void Peasant::ClampToWorld(float world_width, float world_height) {
     if (x < 0) {x=0;}
     if (y < 0) {y=0;}
     if (x + width > world_width){x = world_width - width;}

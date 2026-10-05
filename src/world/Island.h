@@ -19,8 +19,8 @@ class Island{
         
         float world_width = 0.0f;
         float world_height = 0.0f; 
-        float player_spawn_x = 0.0f;
-        float player_spawn_y = 0.0f;
+        float Peasant_spawn_x = 0.0f;
+        float Peasant_spawn_y = 0.0f;
 
         int tile_size = 0;
         std::vector<WorldObject> objects;
@@ -34,8 +34,8 @@ class Island{
 
         float GetWorldWidth() const {return world_width;}
         float GetWorldHeight() const {return world_height;}
-        float GetPlayerSpawnX() const {return player_spawn_x;}
-        float GetPlayerSpawnY() const {return player_spawn_y;}
+        float GetPeasantSpawnX() const {return Peasant_spawn_x;}
+        float GetPeasantSpawnY() const {return Peasant_spawn_y;}
 
         int GetTileSize() const {return tile_size;}
 

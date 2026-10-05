@@ -20,8 +20,8 @@ bool Island::LoadFromFile(const std::string& file_path){
 
         world_width = island_json.at("world_width").get<float>();
         world_height = island_json.at("world_height").get<float>();
-        player_spawn_x = island_json.at("player_spawn").at("x").get<float>();
-        player_spawn_y = island_json.at("player_spawn").at("y").get<float>();
+        Peasant_spawn_x = island_json.at("Peasant_spawn").at("x").get<float>();
+        Peasant_spawn_y = island_json.at("Peasant_spawn").at("y").get<float>();
 
         tile_size = island_json.at("tile_size").get<int>();
 
