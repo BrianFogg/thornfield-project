@@ -1,6 +1,4 @@
-# Brine & Beyond
-
-> This is an adventure game that will be following the story of a man name Arc. Who came from another dimension, and has different skills but is dropped in a unique world full of medival fantasy and exploration.
+# Thornfield
 
 ## Overview
 
@@ -16,10 +14,11 @@ Add a more detailed description of the project here.
 ## Build Instructions
 
 ### Windows
-1. cmake --build build --config Debug (build)
-2. .\build\Debug\brine-and-beyond.exe (Run)
+1. `cmake --preset windows-debug` (Set Preset)
+2. `cmake --build build/windows --config Debug` (Build)
+3. `.\build\windows\Debug\wayward-wilds.exe` (Run)
 
 ### Mac
-1. cmake --preset mac-debug (Set Preset)
-2. cmake --build --preset mac-debug (Build)
-3. ./build/mac/brine-and-beyond (Run)
+1. `cmake --preset mac-debug` (Set Preset)
+2. `cmake --build --preset mac-debug` (Build)
+3. `./build/mac/wayward-wilds` (Run)

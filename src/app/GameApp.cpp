@@ -50,7 +50,7 @@ bool GameApp::Initialize(){
         return false;
     }
 
-    GameApp::window = SDL_CreateWindow("Brine & Beyond", GameApp::window_width, GameApp::window_height, 0);
+    GameApp::window = SDL_CreateWindow("Thornfield", GameApp::window_width, GameApp::window_height, 0);
     if (!GameApp::window) {
         SDL_Log("Couldn't create window: %s", SDL_GetError());
         return false;
