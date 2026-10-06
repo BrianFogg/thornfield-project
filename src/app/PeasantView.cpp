@@ -1,6 +1,6 @@
-#include "Peasant.h"
+#include "PeasantView.h"
 
-void Peasant::UpdateAnimation(float delta_time) {
+void PeasantView::UpdateAnimation(float delta_time) {
     if (Peasant_is_moving){
         animation_timer +=delta_time;
         if (animation_timer >= animation_frame_duration){
@@ -16,15 +16,15 @@ void Peasant::UpdateAnimation(float delta_time) {
     }
 }
 
-void Peasant::MoveX(float direction_x, float delta_time){
+void PeasantView::MoveX(float direction_x, float delta_time){
     x += direction_x * Peasant_speed * delta_time;
 }
 
-void Peasant::MoveY(float direction_y, float delta_time){
+void PeasantView::MoveY(float direction_y, float delta_time){
     y += direction_y * Peasant_speed * delta_time;
 }
 
-void Peasant::ClampToWorld(float world_width, float world_height) {
+void PeasantView::ClampToWorld(float world_width, float world_height) {
     if (x < 0) {x=0;}
     if (y < 0) {y=0;}
     if (x + width > world_width){x = world_width - width;}

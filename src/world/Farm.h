@@ -12,7 +12,9 @@ public:
 
     Tile& GetTile(int x, int y);
     const Tile& GetTile(int x, int y) const;
+
     bool IsInBounds(int x, int y) const;
+    bool IsWalkable(int x, int y) const;
 
     int GetWidth() const {return width;};
     int GetHeight() const {return height;};

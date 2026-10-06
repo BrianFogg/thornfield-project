@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include "world/Farm.h"
+#include "simulation/Peasant.h"
 
 class GameApp {
 private:
@@ -12,6 +13,7 @@ private:
     bool running = true;
 
     Farm farm;
+    Peasant peasant;
 
 public:
     GameApp(int window_width, int window_height);

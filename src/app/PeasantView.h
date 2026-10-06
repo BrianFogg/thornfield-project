@@ -7,7 +7,7 @@ enum class Direction {
     Right
 };
 
-class Peasant {
+class PeasantView {
 private:
     float Peasant_speed = 200.0f;
     float width = 64.0f;
@@ -22,7 +22,7 @@ private:
     float animation_frame_duration = 0.12f;
 
 public:
-    Peasant() = default;
+    PeasantView() = default;
 
     float GetWidth() const {return width;}
     float GetHeight() const {return height;}

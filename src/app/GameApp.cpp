@@ -97,6 +97,16 @@ void GameApp::Render() {
             SDL_RenderFillRect(renderer,&rect);
         }
     }
+
+
+    //draw peasant
+    float screen_x = peasant.GetX() * tile_size;
+    float screen_y = peasant.GetY() * tile_size;
+     SDL_FRect peasant_rectangle = {screen_x,screen_y,20.0f,20.0f};
+     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+     SDL_RenderFillRect(renderer,&peasant_rectangle);
+
+    //Present new screen
     SDL_RenderPresent(renderer);
 }
 

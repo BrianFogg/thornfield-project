@@ -9,6 +9,7 @@ find_package(SDL3 CONFIG REQUIRED)
 
 add_library(thornfield_core
     src/world/Farm.cpp
+    src/simulation/Peasant.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
@@ -18,7 +19,7 @@ target_include_directories(thornfield_core PUBLIC
 add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
-    src/app/Peasant.cpp
+    src/app/PeasantView.cpp
     src/app/Camera.cpp
 )
 

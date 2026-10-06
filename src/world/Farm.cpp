@@ -31,3 +31,20 @@ bool Farm::IsInBounds(int x, int y) const{
     if (y >= height){return false;}
     return true;
 }
+
+bool Farm::IsWalkable(int x, int y) const{
+    if (!IsInBounds(x, y)){return false;}
+
+    const Tile& tile = GetTile(x,y);
+    switch(tile.type){
+        case (TileType::Grass):
+            return true;
+        case (TileType::Soil):
+            return true;
+        case(TileType::Water):
+            return false;
+        case(TileType::Stone):
+            return true;
+    }
+    return false;
+}
