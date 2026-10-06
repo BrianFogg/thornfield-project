@@ -1,6 +1,19 @@
 #pragma once
+#include <vector>
+#include "Tile.h"
 
 class Farm {
+private:
+    int width = 10;
+    int height = 10;
+    std::vector<Tile> tiles;
 public:
-    Farm() = default;
+    Farm();
+
+    Tile& GetTile(int x, int y);
+    const Tile& GetTile(int x, int y) const;
+    bool IsInBounds(int x, int y) const;
+
+    int GetWidth() const {return width;};
+    int GetHeight() const {return height;};
 };

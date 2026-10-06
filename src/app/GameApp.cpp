@@ -68,8 +68,21 @@ void GameApp::Update(float delta_time) {
 }
 
 void GameApp::Render() {
-    SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255);
+    constexpr float tile_size = 32.0f;
+    SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
     SDL_RenderClear(renderer);
+
+    int x = farm.GetWidth();
+    int y = farm.GetHeight();
+
+    for (int i = 0;i < x; i++){
+        for (int j = 0;j < y; j++){
+            const Tile& current_tile = farm.GetTile(i, j);
+            SDL_FRect rect = {tile_size * i,tile_size * j,tile_size,tile_size};
+            SDL_SetRenderDrawColor(renderer, 15, 16, 4, 255);
+            SDL_RenderFillRect(renderer,&rect);
+        }
+    }
     SDL_RenderPresent(renderer);
 }
 
