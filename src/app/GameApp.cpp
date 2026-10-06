@@ -72,14 +72,28 @@ void GameApp::Render() {
     SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
     SDL_RenderClear(renderer);
 
-    int x = farm.GetWidth();
-    int y = farm.GetHeight();
+    int farm_width = farm.GetWidth();
+    int farm_height = farm.GetHeight();
 
-    for (int i = 0;i < x; i++){
-        for (int j = 0;j < y; j++){
-            const Tile& current_tile = farm.GetTile(i, j);
-            SDL_FRect rect = {tile_size * i,tile_size * j,tile_size,tile_size};
-            SDL_SetRenderDrawColor(renderer, 15, 16, 4, 255);
+    for (int x = 0;x < farm_width; x++){
+        for (int y = 0;y < farm_height; y++){
+            const Tile& current_tile = farm.GetTile(x, y);
+            SDL_FRect rect = {tile_size * x,tile_size * y,tile_size,tile_size};
+
+            switch(current_tile.type){
+                case (TileType::Grass):
+                    SDL_SetRenderDrawColor(renderer, 70, 120, 60, 255);
+                    break;
+                case (TileType::Soil):
+                    SDL_SetRenderDrawColor(renderer, 120, 80, 45, 255);
+                    break;
+                case(TileType::Water):
+                    SDL_SetRenderDrawColor(renderer, 50, 100, 180, 255);
+                    break;
+                case(TileType::Stone):
+                    SDL_SetRenderDrawColor(renderer, 110, 110, 110, 255);
+                    break;
+            }
             SDL_RenderFillRect(renderer,&rect);
         }
     }

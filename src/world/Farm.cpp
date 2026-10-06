@@ -3,7 +3,12 @@
 
 Farm::Farm()
     : tiles(width * height)
-{}
+{
+    GetTile(1, 1).type = TileType::Water;
+    GetTile(3, 2).type = TileType::Water;
+    GetTile(4, 1).type = TileType::Water;
+    GetTile(1, 4).type = TileType::Water;
+}
 
 Tile& Farm::GetTile(int x, int y){
     if (!IsInBounds(x, y)) {
