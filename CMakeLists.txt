@@ -10,6 +10,7 @@ find_package(SDL3 CONFIG REQUIRED)
 add_library(thornfield_core
     src/world/Farm.cpp
     src/simulation/Peasant.cpp
+    src/simulation/GameTime.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC

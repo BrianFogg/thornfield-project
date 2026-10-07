@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include "world/Farm.h"
 #include "simulation/Peasant.h"
+#include "simulation/GameTime.h"
 
 class GameApp {
 private:
@@ -14,6 +15,7 @@ private:
 
     Farm farm;
     Peasant peasant;
+    GameTime game_time;
 
 public:
     GameApp(int window_width, int window_height);

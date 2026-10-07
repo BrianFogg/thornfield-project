@@ -80,7 +80,8 @@ void GameApp::ProcessEvents() {
 }
 
 void GameApp::Update(float delta_time) {
-    (void)delta_time;
+    game_time.Update(delta_time);
+    SDL_Log("Day: %d", game_time.GetDay());
 }
 
 void GameApp::Render() {
