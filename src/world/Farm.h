@@ -22,4 +22,5 @@ public:
     bool HasCrop(int x, int y) const;
     bool TillTile(int x, int y);
     bool PlantCrop(int x, int y, CropType crop_type);
+    void AdvanceCrops(int days);
 };

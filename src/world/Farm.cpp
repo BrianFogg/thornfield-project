@@ -75,3 +75,18 @@ bool Farm::PlantCrop(int x, int y, CropType crop_type){
     current_tile.crop.emplace(crop_type);
     return true;
 }
+
+void Farm::AdvanceCrops(int days){
+    for (int x =0;x < width;x++){
+        for (int y =0;y < height;y++){
+            Tile& current_tile = GetTile(x, y);
+            int remaining_days = days;
+            if (current_tile.crop.has_value()){
+                while(remaining_days > 0){
+                    current_tile.crop->AdvanceDay();
+                    remaining_days-=1;
+                }
+            }
+        }
+    }
+}

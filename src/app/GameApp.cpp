@@ -107,7 +107,10 @@ void GameApp::ProcessEvents() {
 }
 
 void GameApp::Update(float delta_time) {
-    game_time.Update(delta_time);
+    int days_advanced = game_time.Update(delta_time);
+    if (days_advanced > 0){
+        farm.AdvanceCrops(days_advanced);
+    }
 }
 
 void GameApp::Render() {
@@ -122,6 +125,7 @@ void GameApp::Render() {
         for (int y = 0;y < farm_height; y++){
             const Tile& current_tile = farm.GetTile(x, y);
             SDL_FRect rect = {tile_size * x,tile_size * y,tile_size,tile_size};
+            SDL_FRect plant_rect = {tile_size * x,tile_size * y,25,25};
 
             switch(current_tile.type){
                 case (TileType::Grass):
@@ -138,6 +142,25 @@ void GameApp::Render() {
                     break;
             }
             SDL_RenderFillRect(renderer,&rect);
+
+            //Plant growth rendering
+            if (current_tile.crop.has_value()){
+                switch(current_tile.crop->GetGrowthStage()){
+                    case (GrowthStage::Seed):
+                        SDL_SetRenderDrawColor(renderer, 150, 110, 60, 255);
+                        break;
+                    case (GrowthStage::Sprout):
+                        SDL_SetRenderDrawColor(renderer, 110, 180, 70, 255);
+                        break;
+                    case (GrowthStage::Growing):
+                        SDL_SetRenderDrawColor(renderer, 60, 150, 55, 255);
+                        break;
+                    case (GrowthStage::Mature):
+                        SDL_SetRenderDrawColor(renderer, 220, 185, 70, 255);
+                        break;
+                }
+                SDL_RenderFillRect(renderer,&plant_rect);
+            }
         }
     }
 

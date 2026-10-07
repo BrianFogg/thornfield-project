@@ -13,7 +13,7 @@ private:
 public:
     GameTime() = default;
 
-    void Update(float delta_time);
+    int Update(float delta_time);
 
     int GetDay() const {return current_day;}
     int GetDayOfSeason() const;

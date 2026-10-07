@@ -1,12 +1,15 @@
 #include "GameTime.h"
 
-void GameTime::Update(float delta_time){
+int GameTime::Update(float delta_time){
+    int days_advanced = 0;
     elapsed_time+=delta_time;
 
     while (elapsed_time >= seconds_per_day){
         elapsed_time-=seconds_per_day;
         current_day+=1;
+        days_advanced+=1;
     }
+    return days_advanced;
 }
 
 int GameTime::GetDayOfSeason() const{
