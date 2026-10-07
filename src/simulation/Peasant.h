@@ -1,5 +1,7 @@
 #pragma once
 
+#include "simulation/Crop.h"
+
 class Farm;
 
 class Peasant {
@@ -14,5 +16,7 @@ public:
     int GetGridY() const {return grid_y;}
 
     bool TryMove(int dx, int dy, const Farm& farm);
+    bool TillCurrentTile(Farm& farm);
+    bool PlantCurrentTile(Farm& farm, CropType crop_type);
 
 };

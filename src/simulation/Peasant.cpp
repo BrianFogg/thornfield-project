@@ -13,3 +13,11 @@ bool Peasant::TryMove(int dx, int dy, const Farm& farm){
     grid_y = target_y;
     return true;
 }
+
+bool Peasant::TillCurrentTile(Farm& farm){
+    return farm.TillTile(grid_x,grid_y);
+}
+
+bool Peasant::PlantCurrentTile(Farm& farm, CropType crop_type){
+    return farm.PlantCrop(grid_x,grid_y,crop_type);
+}

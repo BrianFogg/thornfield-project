@@ -95,6 +95,12 @@ void GameApp::ProcessEvents() {
                 case(SDL_SCANCODE_DOWN):
                     peasant.TryMove( 0, 1, farm);
                     break;
+                case(SDL_SCANCODE_T):
+                    peasant.TillCurrentTile(farm);
+                    break;
+                case(SDL_SCANCODE_P):
+                    peasant.PlantCurrentTile(farm,CropType::Wheat);
+                    break;
             }
         }
     }

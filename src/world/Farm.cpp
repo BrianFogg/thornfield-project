@@ -56,3 +56,22 @@ bool Farm::HasCrop(int x, int y) const {
     if (!IsInBounds(x, y)){return false;}
     return GetTile(x,y).crop.has_value();
 }
+
+bool Farm::TillTile(int x, int y){
+    if (!IsInBounds(x, y)){return false;}
+    Tile& current_tile = GetTile(x, y);
+    if (current_tile.type != TileType::Grass){return false;}
+
+    current_tile.type = TileType::Soil;
+    return true;
+}
+
+bool Farm::PlantCrop(int x, int y, CropType crop_type){
+    if (!IsInBounds(x, y)){return false;}
+    Tile& current_tile = GetTile(x, y);
+    if (current_tile.type != TileType::Soil){return false;}
+    if (current_tile.crop.has_value()){return false;}
+
+    current_tile.crop.emplace(crop_type);
+    return true;
+}
