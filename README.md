@@ -2,22 +2,22 @@
 
 A fantasy farming village project for learning C++, game development, AI, simulation, and robotics.
 
-## Mission 0 baseline
-
 The project is split into two layers:
 
 - `thornfield_core` — simulation/world code with no SDL dependency.
 - `thornfield` — the SDL application that displays and interacts with the simulation.
 
-`Farm` is the first world object in the simulation core. Mission 1 will turn it into the village tile grid.
 
 ## Tech stack
 
 - C++20
 - SDL3
-- SDL3_ttf (available for upcoming UI/text work)
+- SDL3_ttf
 - CMake
 - vcpkg manifest mode
+
+## Current Screenshot
+![Thornfield current screen](docs/images/current_screenshot.png)
 
 ## Build instructions
 

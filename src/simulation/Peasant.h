@@ -1,5 +1,7 @@
 #pragma once
 
+class Farm;
+
 class Peasant {
 private:
     int grid_x = 0;
@@ -8,7 +10,9 @@ private:
 public:
     Peasant() = default;
 
-    int GetX() const {return grid_x;}
-    int GetY() const {return grid_y;}
+    int GetGridX() const {return grid_x;}
+    int GetGridY() const {return grid_y;}
+
+    bool TryMove(int dx, int dy, const Farm& farm);
 
 };

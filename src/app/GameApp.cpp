@@ -57,8 +57,24 @@ void GameApp::Running() {
 void GameApp::ProcessEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_EVENT_QUIT) {
-            Quit();
+        if (event.type == SDL_EVENT_QUIT) {Quit();continue;}
+        if (event.type != SDL_EVENT_KEY_DOWN){continue;}
+
+        if (!event.key.repeat){
+            switch (event.key.scancode){
+                case(SDL_SCANCODE_LEFT):
+                    peasant.TryMove(-1, 0, farm);
+                    break;
+                case(SDL_SCANCODE_RIGHT):
+                    peasant.TryMove( 1, 0, farm);
+                    break;
+                case(SDL_SCANCODE_UP):
+                    peasant.TryMove( 0,-1, farm);
+                    break;
+                case(SDL_SCANCODE_DOWN):
+                    peasant.TryMove( 0, 1, farm);
+                    break;
+            }
         }
     }
 }
@@ -100,8 +116,8 @@ void GameApp::Render() {
 
 
     //draw peasant
-    float screen_x = peasant.GetX() * tile_size;
-    float screen_y = peasant.GetY() * tile_size;
+    float screen_x = peasant.GetGridX() * tile_size;
+    float screen_y = peasant.GetGridY() * tile_size;
      SDL_FRect peasant_rectangle = {screen_x,screen_y,20.0f,20.0f};
      SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
      SDL_RenderFillRect(renderer,&peasant_rectangle);
