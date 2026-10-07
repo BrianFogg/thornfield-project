@@ -139,9 +139,9 @@ void GameApp::Render() {
     //Draw peasant
     float screen_x = peasant.GetGridX() * tile_size;
     float screen_y = peasant.GetGridY() * tile_size;
-     SDL_FRect peasant_rectangle = {screen_x,screen_y,50.0f,50.0f};
-     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-     SDL_RenderFillRect(renderer,&peasant_rectangle);
+    SDL_FRect peasant_rectangle = {screen_x,screen_y,50.0f,50.0f};
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_RenderFillRect(renderer,&peasant_rectangle);
 
      //Adding Text
     std::string day_text = "Day: " + std::to_string(game_time.GetDay());

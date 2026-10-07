@@ -8,6 +8,9 @@ Farm::Farm()
     GetTile(3, 2).type = TileType::Water;
     GetTile(4, 1).type = TileType::Water;
     GetTile(1, 4).type = TileType::Water;
+
+    GetTile(8, 8).type = TileType::Soil;
+    GetTile(8, 8).crop.emplace(CropType::Wheat);
 }
 
 Tile& Farm::GetTile(int x, int y){
@@ -47,4 +50,9 @@ bool Farm::IsWalkable(int x, int y) const{
             return true;
     }
     return false;
+}
+
+bool Farm::HasCrop(int x, int y) const {
+    if (!IsInBounds(x, y)){return false;}
+    return GetTile(x,y).crop.has_value();
 }

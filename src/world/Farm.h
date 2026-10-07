@@ -18,4 +18,6 @@ public:
 
     int GetWidth() const {return width;}
     int GetHeight() const {return height;}
+
+    bool HasCrop(int x, int y) const;
 };

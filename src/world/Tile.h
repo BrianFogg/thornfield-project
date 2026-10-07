@@ -1,5 +1,8 @@
 #pragma once
 
+#include <optional>
+#include "simulation/Crop.h"
+
 enum class TileType {
     Grass,
     Soil,
@@ -9,4 +12,5 @@ enum class TileType {
 
 struct Tile {
     TileType type = TileType::Grass;
+    std::optional<Crop> crop;
 };

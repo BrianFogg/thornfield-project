@@ -13,6 +13,7 @@ add_library(thornfield_core
     src/simulation/Peasant.cpp
     src/simulation/GameTime.cpp
     src/simulation/Season.cpp
+    src/simulation/Crop.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
