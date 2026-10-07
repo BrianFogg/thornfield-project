@@ -6,11 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(SDL3 CONFIG REQUIRED)
+find_package(SDL3_ttf CONFIG REQUIRED)
 
 add_library(thornfield_core
     src/world/Farm.cpp
     src/simulation/Peasant.cpp
     src/simulation/GameTime.cpp
+    src/simulation/Season.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
@@ -29,4 +31,5 @@ target_include_directories(thornfield PRIVATE
 target_link_libraries(thornfield PRIVATE
     thornfield_core
     SDL3::SDL3
+    SDL3_ttf::SDL3_ttf
 )

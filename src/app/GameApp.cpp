@@ -1,3 +1,5 @@
+#include <string>
+
 #include "GameApp.h"
 
 GameApp::GameApp(int window_width, int window_height)
@@ -5,6 +7,14 @@ GameApp::GameApp(int window_width, int window_height)
 }
 
 GameApp::~GameApp() {
+
+    if (font){
+        TTF_CloseFont(font);
+        font = nullptr;
+    }
+
+    TTF_Quit();
+
     if (renderer) {
         SDL_DestroyRenderer(renderer);
         renderer = nullptr;
@@ -33,6 +43,17 @@ bool GameApp::Initialize() {
     renderer = SDL_CreateRenderer(window, nullptr);
     if (!renderer) {
         SDL_Log("Couldn't create renderer: %s", SDL_GetError());
+        return false;
+    }
+
+    if (!TTF_Init()) {
+        SDL_Log("SDL TTF could not be initialized: %s", SDL_GetError());
+        return false;
+    }
+
+    font = TTF_OpenFont("assets/fonts/PixelifySans.ttf",24.0f);
+    if (!font){
+        SDL_Log("SDL font could not be loaded: %s", SDL_GetError());
         return false;
     }
 
@@ -81,11 +102,10 @@ void GameApp::ProcessEvents() {
 
 void GameApp::Update(float delta_time) {
     game_time.Update(delta_time);
-    SDL_Log("Day: %d", game_time.GetDay());
 }
 
 void GameApp::Render() {
-    constexpr float tile_size = 32.0f;
+    constexpr float tile_size = 64.0f;
     SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
     SDL_RenderClear(renderer);
 
@@ -116,12 +136,20 @@ void GameApp::Render() {
     }
 
 
-    //draw peasant
+    //Draw peasant
     float screen_x = peasant.GetGridX() * tile_size;
     float screen_y = peasant.GetGridY() * tile_size;
-     SDL_FRect peasant_rectangle = {screen_x,screen_y,20.0f,20.0f};
+     SDL_FRect peasant_rectangle = {screen_x,screen_y,50.0f,50.0f};
      SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
      SDL_RenderFillRect(renderer,&peasant_rectangle);
+
+     //Adding Text
+    std::string day_text = "Day: " + std::to_string(game_time.GetDay());
+    std::string season_text = std::string("Season: ") + SeasonToString(game_time.GetSeason());
+
+    //Draw Text
+    DrawText(day_text,690,20);
+    DrawText(season_text,690,55);
 
     //Present new screen
     SDL_RenderPresent(renderer);
@@ -129,4 +157,38 @@ void GameApp::Render() {
 
 void GameApp::Quit() {
     running = false;
+}
+
+void GameApp::DrawText(const std::string& text, float x, float y){
+    SDL_Color color {255, 255, 255, 255};
+
+    SDL_Surface* surface = TTF_RenderText_Blended(font,text.c_str(),text.size(),color);
+    if (!surface){
+        SDL_Log("Create text surface failed: %s", SDL_GetError());
+        return;
+    }
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer,surface);
+    if (!texture){
+        SDL_Log("Create text texture failed: %s", SDL_GetError());
+        SDL_DestroySurface(surface);
+        return;
+    }
+
+    SDL_FRect destination = {
+        x,
+        y,
+        static_cast<float>(surface->w),
+        static_cast<float>(surface->h)
+    };
+
+    if (!SDL_RenderTexture(renderer,texture,nullptr,&destination)){
+        SDL_Log("Rendering texture has failed: %s", SDL_GetError());
+        SDL_DestroyTexture(texture);
+        SDL_DestroySurface(surface);
+        return;
+    }
+
+    SDL_DestroyTexture(texture);
+    SDL_DestroySurface(surface);
 }
