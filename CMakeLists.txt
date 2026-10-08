@@ -14,6 +14,7 @@ add_library(thornfield_core
     src/simulation/GameTime.cpp
     src/simulation/Season.cpp
     src/simulation/Crop.cpp
+    src/world/Tile.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC

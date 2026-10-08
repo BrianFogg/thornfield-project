@@ -18,3 +18,25 @@ bool Crop::IsMature() const{
 void Crop::AdvanceDay(){
     age_days+=1;
 }
+
+const char* CropTypeToString(CropType type){
+    switch(type){
+        case(CropType::Wheat):
+            return "Wheat";
+    }
+    return "Unknown";
+}
+
+const char* GrowthStageToString(GrowthStage growth){
+    switch(growth){
+        case(GrowthStage::Seed):
+            return "Seed";
+        case(GrowthStage::Sprout):
+            return "Sprout";
+        case(GrowthStage::Growing):
+            return "Growing";
+        case(GrowthStage::Mature):
+            return "Mature";
+    }
+    return "Unknown";
+}

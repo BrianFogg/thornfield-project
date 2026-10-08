@@ -27,3 +27,6 @@ public:
     bool IsMature() const;
     void AdvanceDay();
 };
+
+const char* CropTypeToString(CropType type);
+const char* GrowthStageToString(GrowthStage growth);

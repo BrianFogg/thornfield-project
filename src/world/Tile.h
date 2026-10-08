@@ -14,3 +14,5 @@ struct Tile {
     TileType type = TileType::Grass;
     std::optional<Crop> crop;
 };
+
+const char* TileTypeToString(TileType type);

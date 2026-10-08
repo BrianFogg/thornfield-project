@@ -18,10 +18,16 @@ private:
 
     TTF_Font* font = nullptr;
 
+    int sidebar_x = 690;
+    int season_offset_x = 180;
+    int line_spacing = 30;
+    int panel_padding = 20;
+
     Farm farm;
     Peasant peasant;
     GameTime game_time;
 
+    void DrawText(const std::string& text, float x, float y);
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();
@@ -32,6 +38,4 @@ public:
     void Update(float delta_time);
     void ProcessEvents();
     void Quit();
-
-    void DrawText(const std::string& text, float x, float y);
 };

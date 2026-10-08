@@ -175,15 +175,49 @@ void GameApp::Render() {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderFillRect(renderer,&peasant_rectangle);
 
-     //Adding Text
+    //Adding Text
+    std::string title = "THORNFIELD";
     std::string day_text = "Day: " + std::to_string(game_time.GetDay());
-    std::string season_text = std::string("Season: ") + SeasonToString(game_time.GetSeason());
+    std::string season_text = std::string(SeasonToString(game_time.GetSeason()));
+
+    std::string inventory_text = "INVENTORY";
     std::string wheat_text = "Wheat: " + std::to_string(peasant.GetWheatCount());
 
+    std::string tile_text = "CURRENT TILE";
+    std::string position_text = "Position: " + std::to_string(peasant.GetGridX()) + " , " +  std::to_string(peasant.GetGridY());
+    const Tile& current_tile = farm.GetTile(peasant.GetGridX(), peasant.GetGridY());
+    std::string terrain_text = std::string("Terrain: ") + TileTypeToString(current_tile.type);
+
+    std::string crop_text = "Crop: None";
+    std::string growth_text = "Growth: None";
+    if (current_tile.crop.has_value()) {
+        crop_text = std::string("Crop: ") + CropTypeToString(current_tile.crop->GetType());
+        growth_text = std::string("Growth: ") + GrowthStageToString(current_tile.crop->GetGrowthStage());
+    }
+
+    std::string farming_text = "Farming";
+    std::string till_text = "T Till";
+    std::string plant_text = "P Plant";
+    std::string harvest_text = "H Harvest";
+
     //Draw Text
-    DrawText(day_text,690,20);
-    DrawText(season_text,690,55);
-    DrawText(wheat_text,690,85);
+    DrawText(title,sidebar_x,20);
+    DrawText(day_text,sidebar_x,55);
+    DrawText(season_text,sidebar_x+season_offset_x,55);
+
+    DrawText(inventory_text,sidebar_x,100);
+    DrawText(wheat_text,sidebar_x,130);
+
+    DrawText(tile_text,sidebar_x,180);
+    DrawText(position_text,sidebar_x,210);
+    DrawText(terrain_text,sidebar_x,240);
+    DrawText(crop_text,sidebar_x,270);
+    DrawText(growth_text,sidebar_x,300);
+
+    DrawText(farming_text,sidebar_x,350);
+    DrawText(till_text,sidebar_x,380);
+    DrawText(plant_text,sidebar_x,410);
+    DrawText(harvest_text,sidebar_x,440);
 
     //Present new screen
     SDL_RenderPresent(renderer);
