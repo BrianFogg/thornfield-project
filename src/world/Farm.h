@@ -1,5 +1,7 @@
 #pragma once
 #include <vector>
+#include <optional>
+
 #include "Tile.h"
 
 class Farm {
@@ -23,4 +25,6 @@ public:
     bool TillTile(int x, int y);
     bool PlantCrop(int x, int y, CropType crop_type);
     void AdvanceCrops(int days);
+
+    std::optional<CropType> HarvestCrop(int x, int y);
 };

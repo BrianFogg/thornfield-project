@@ -90,3 +90,15 @@ void Farm::AdvanceCrops(int days){
         }
     }
 }
+
+std::optional<CropType> Farm::HarvestCrop(int x, int y){
+    if (!IsInBounds(x, y)){return std::nullopt;}
+    Tile& current_tile = GetTile(x, y);
+    if (current_tile.crop.has_value()){
+        if (current_tile.crop->GetGrowthStage() != GrowthStage::Mature){return std::nullopt;}
+        CropType crop = current_tile.crop->GetType();
+        current_tile.crop.reset();
+        return crop;
+    }
+    return std::nullopt;
+}

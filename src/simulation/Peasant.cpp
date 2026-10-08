@@ -21,3 +21,14 @@ bool Peasant::TillCurrentTile(Farm& farm){
 bool Peasant::PlantCurrentTile(Farm& farm, CropType crop_type){
     return farm.PlantCrop(grid_x,grid_y,crop_type);
 }
+
+bool Peasant::HarvestCurrentTile(Farm& farm){
+    std::optional<CropType> harvested_crop = farm.HarvestCrop(grid_x,grid_y);
+    if (!harvested_crop){return false;}
+    
+    switch(harvested_crop.value()){
+        case CropType::Wheat:
+            wheat_count+=1;
+    }
+    return true;
+}

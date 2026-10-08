@@ -101,6 +101,9 @@ void GameApp::ProcessEvents() {
                 case(SDL_SCANCODE_P):
                     peasant.PlantCurrentTile(farm,CropType::Wheat);
                     break;
+                case(SDL_SCANCODE_H):
+                    peasant.HarvestCurrentTile(farm);
+                    break;
             }
         }
     }
@@ -175,10 +178,12 @@ void GameApp::Render() {
      //Adding Text
     std::string day_text = "Day: " + std::to_string(game_time.GetDay());
     std::string season_text = std::string("Season: ") + SeasonToString(game_time.GetSeason());
+    std::string wheat_text = "Wheat: " + std::to_string(peasant.GetWheatCount());
 
     //Draw Text
     DrawText(day_text,690,20);
     DrawText(season_text,690,55);
+    DrawText(wheat_text,690,85);
 
     //Present new screen
     SDL_RenderPresent(renderer);
