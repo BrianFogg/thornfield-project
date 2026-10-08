@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_image/SDL_image.h>
 #include <string>
 
 #include "world/Farm.h"
@@ -18,6 +19,26 @@ private:
 
     TTF_Font* font = nullptr;
 
+    SDL_Texture* grass_texture = nullptr;
+    SDL_Texture* soil_texture = nullptr;
+    SDL_Texture* water_texture = nullptr;
+    SDL_Texture* stone_texture = nullptr;
+
+    SDL_Texture* wheat_seed_texture = nullptr;
+    SDL_Texture* wheat_sprout_texture = nullptr;
+    SDL_Texture* wheat_growing_texture = nullptr;
+    SDL_Texture* wheat_mature_texture = nullptr;
+
+    SDL_Texture* wheat_icon = nullptr;
+    SDL_Texture* tile_icon = nullptr;
+    SDL_Texture* hoe_icon = nullptr;
+    SDL_Texture* spring_icon = nullptr;
+    SDL_Texture* summer_icon = nullptr;
+    SDL_Texture* autumn_icon = nullptr;
+    SDL_Texture* winter_icon = nullptr;
+
+    SDL_Texture* peasant_texture = nullptr;
+
     int sidebar_x = 690;
     int season_offset_x = 180;
     int line_spacing = 30;
@@ -29,6 +50,7 @@ private:
 
     void DrawText(const std::string& text, float x, float y);
     void DrawPanel(float x, float y, float width, float height);
+    SDL_Texture* LoadTexture(const char* path);
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

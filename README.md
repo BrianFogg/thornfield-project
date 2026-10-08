@@ -13,6 +13,7 @@ The project is split into two layers:
 - C++20
 - SDL3
 - SDL3_ttf
+- SDL3_image
 - CMake
 - vcpkg manifest mode
 

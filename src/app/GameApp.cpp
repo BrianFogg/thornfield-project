@@ -7,6 +7,85 @@ GameApp::GameApp(int window_width, int window_height)
 }
 
 GameApp::~GameApp() {
+    if (wheat_icon){
+        SDL_DestroyTexture(wheat_icon);
+        wheat_icon = nullptr;
+    }
+
+    if (tile_icon){
+        SDL_DestroyTexture(tile_icon);
+        tile_icon = nullptr;
+    }
+
+    if (hoe_icon){
+        SDL_DestroyTexture(hoe_icon);
+        hoe_icon = nullptr;
+    }
+
+    if (spring_icon){
+        SDL_DestroyTexture(spring_icon);
+        spring_icon = nullptr;
+    }
+
+    if (summer_icon){
+        SDL_DestroyTexture(summer_icon);
+        summer_icon = nullptr;
+    }
+
+    if (autumn_icon){
+        SDL_DestroyTexture(autumn_icon);
+        autumn_icon = nullptr;
+    }
+
+    if (winter_icon){
+        SDL_DestroyTexture(winter_icon);
+        winter_icon = nullptr;
+    }
+
+    if (peasant_texture){
+        SDL_DestroyTexture(peasant_texture);
+        peasant_texture = nullptr;
+    }
+
+    if (wheat_mature_texture){
+        SDL_DestroyTexture(wheat_mature_texture);
+        wheat_mature_texture = nullptr;
+    }
+
+    if (wheat_growing_texture){
+        SDL_DestroyTexture(wheat_growing_texture);
+        wheat_growing_texture = nullptr;
+    }
+
+    if (wheat_sprout_texture){
+        SDL_DestroyTexture(wheat_sprout_texture);
+        wheat_sprout_texture = nullptr;
+    }
+
+    if (wheat_seed_texture){
+        SDL_DestroyTexture(wheat_seed_texture);
+        wheat_seed_texture = nullptr;
+    }
+
+    if (grass_texture){
+        SDL_DestroyTexture(grass_texture);
+        grass_texture = nullptr;
+    }
+
+    if (soil_texture){
+        SDL_DestroyTexture(soil_texture);
+        soil_texture = nullptr;
+    }
+
+    if (water_texture){
+        SDL_DestroyTexture(water_texture);
+        water_texture = nullptr;
+    }
+
+    if (stone_texture){
+        SDL_DestroyTexture(stone_texture);
+        stone_texture = nullptr;
+    }
 
     if (font){
         TTF_CloseFont(font);
@@ -57,6 +136,53 @@ bool GameApp::Initialize() {
         return false;
     }
 
+    grass_texture = LoadTexture("assets/tiles/grass_64.png");
+    if (!grass_texture) {return false;}
+
+    soil_texture = LoadTexture("assets/tiles/soil_64.png");
+    if (!soil_texture) {return false;}
+
+    water_texture = LoadTexture("assets/tiles/water_64.png");
+    if (!water_texture) {return false;}
+
+    stone_texture = LoadTexture("assets/tiles/stone_64.png");
+    if (!stone_texture) {return false;}
+
+    wheat_seed_texture = LoadTexture("assets/crops/wheat_seed_64.png");
+    if (!wheat_seed_texture) {return false;}
+
+    wheat_sprout_texture = LoadTexture("assets/crops/wheat_sprout_64.png");
+    if (!wheat_sprout_texture) {return false;}
+
+    wheat_growing_texture = LoadTexture("assets/crops/wheat_growing_64.png");
+    if (!wheat_growing_texture) {return false;}
+
+    wheat_mature_texture = LoadTexture("assets/crops/wheat_mature_64.png");
+    if (!wheat_mature_texture) {return false;}
+
+    peasant_texture = LoadTexture("assets/characters/peasant_64.png");
+    if (!peasant_texture) {return false;}
+
+    wheat_icon = LoadTexture("assets/ui/wheat_icon_32.png");
+    if (!wheat_icon) {return false;}
+
+    tile_icon = LoadTexture("assets/ui/tile_icon_32.png");
+    if (!tile_icon) {return false;}
+
+    hoe_icon = LoadTexture("assets/ui/hoe_icon_32.png");
+    if (!hoe_icon) {return false;}
+
+    spring_icon = LoadTexture("assets/ui/spring_icon_32.png");
+    if (!spring_icon) {return false;}
+
+    summer_icon = LoadTexture("assets/ui/summer_icon_32.png");
+    if (!summer_icon) {return false;}
+
+    autumn_icon = LoadTexture("assets/ui/autumn_icon_32.png");
+    if (!autumn_icon) {return false;}
+
+    winter_icon = LoadTexture("assets/ui/winter_icon_32.png");
+    if (!winter_icon) {return false;}
     return true;
 }
 
@@ -128,41 +254,38 @@ void GameApp::Render() {
         for (int y = 0;y < farm_height; y++){
             const Tile& current_tile = farm.GetTile(x, y);
             SDL_FRect rect = {tile_size * x,tile_size * y,tile_size,tile_size};
-            SDL_FRect plant_rect = {tile_size * x,tile_size * y,25,25};
 
             switch(current_tile.type){
                 case (TileType::Grass):
-                    SDL_SetRenderDrawColor(renderer, 70, 120, 60, 255);
+                    SDL_RenderTexture(renderer,grass_texture,nullptr,&rect);
                     break;
                 case (TileType::Soil):
-                    SDL_SetRenderDrawColor(renderer, 120, 80, 45, 255);
+                    SDL_RenderTexture(renderer,soil_texture,nullptr,&rect);
                     break;
                 case(TileType::Water):
-                    SDL_SetRenderDrawColor(renderer, 50, 100, 180, 255);
+                    SDL_RenderTexture(renderer,water_texture,nullptr,&rect);
                     break;
                 case(TileType::Stone):
-                    SDL_SetRenderDrawColor(renderer, 110, 110, 110, 255);
+                    SDL_RenderTexture(renderer,stone_texture,nullptr,&rect);
                     break;
             }
-            SDL_RenderFillRect(renderer,&rect);
 
             //Plant growth rendering
             if (current_tile.crop.has_value()){
                 switch(current_tile.crop->GetGrowthStage()){
                     case (GrowthStage::Seed):
-                        SDL_SetRenderDrawColor(renderer, 150, 110, 60, 255);
+                        SDL_RenderTexture(renderer,wheat_seed_texture,nullptr,&rect);
                         break;
                     case (GrowthStage::Sprout):
-                        SDL_SetRenderDrawColor(renderer, 110, 180, 70, 255);
+                        SDL_RenderTexture(renderer,wheat_sprout_texture,nullptr,&rect);
                         break;
                     case (GrowthStage::Growing):
-                        SDL_SetRenderDrawColor(renderer, 60, 150, 55, 255);
+                        SDL_RenderTexture(renderer,wheat_growing_texture,nullptr,&rect);
                         break;
                     case (GrowthStage::Mature):
-                        SDL_SetRenderDrawColor(renderer, 220, 185, 70, 255);
+                        SDL_RenderTexture(renderer,wheat_mature_texture,nullptr,&rect);
                         break;
                 }
-                SDL_RenderFillRect(renderer,&plant_rect);
             }
         }
     }
@@ -172,8 +295,7 @@ void GameApp::Render() {
     float screen_x = peasant.GetGridX() * tile_size;
     float screen_y = peasant.GetGridY() * tile_size;
     SDL_FRect peasant_rectangle = {screen_x,screen_y,50.0f,50.0f};
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    SDL_RenderFillRect(renderer,&peasant_rectangle);
+    SDL_RenderTexture(renderer,peasant_texture,nullptr,&peasant_rectangle);
 
     //Adding Text
     std::string title = "THORNFIELD";
@@ -203,24 +325,52 @@ void GameApp::Render() {
     //Draw Text
     int text_x = sidebar_x + panel_padding;
 
+    SDL_Texture* current_season_icon = nullptr;
+    switch (game_time.GetSeason()) {
+        case Season::Spring:
+            current_season_icon = spring_icon;
+            break;
+
+        case Season::Summer:
+            current_season_icon = summer_icon;
+            break;
+
+        case Season::Autumn:
+            current_season_icon = autumn_icon;
+            break;
+
+        case Season::Winter:
+            current_season_icon = winter_icon;
+            break;
+    }
+
+    SDL_FRect season_icon_rect = {static_cast<float>(sidebar_x + 12),18.0f,32.0f,32.0f};
+    SDL_FRect wheat_icon_rect = {static_cast<float>(sidebar_x + 12),108.0f,32.0f,32.0f};
+    SDL_FRect tile_icon_rect = {static_cast<float>(sidebar_x + 12),193.0f,32.0f,32.0f};
+    SDL_FRect hoe_icon_rect = {static_cast<float>(sidebar_x + 12),358.0f,32.0f,32.0f};
+
     DrawPanel(sidebar_x, 10, 400, 80);
-    DrawText(title, text_x, 20);
+    SDL_RenderTexture(renderer, current_season_icon, nullptr, &season_icon_rect);
+    DrawText(title, text_x + 40, 20);
     DrawText(day_text, text_x, 55);
     DrawText(season_text, text_x + season_offset_x, 55);
 
     DrawPanel(sidebar_x, 100, 400, 75);
-    DrawText(inventory_text, text_x, 110);
+    SDL_RenderTexture(renderer, wheat_icon, nullptr, &wheat_icon_rect);
+    DrawText(inventory_text, text_x + 40, 110);
     DrawText(wheat_text, text_x, 140);
 
     DrawPanel(sidebar_x, 185, 400, 155);
-    DrawText(tile_text, text_x, 195);
+    SDL_RenderTexture(renderer, tile_icon, nullptr, &tile_icon_rect);
+    DrawText(tile_text, text_x + 40, 195);
     DrawText(position_text, text_x, 225);
     DrawText(terrain_text, text_x, 255);
     DrawText(crop_text, text_x, 285);
     DrawText(growth_text, text_x, 315);
 
     DrawPanel(sidebar_x, 350, 400, 125);
-    DrawText(farming_text, text_x, 360);
+    SDL_RenderTexture(renderer, hoe_icon, nullptr, &hoe_icon_rect);
+    DrawText(farming_text, text_x + 40, 360);
     DrawText(till_text, text_x, 390);
     DrawText(plant_text, text_x, 420);
     DrawText(harvest_text, text_x, 450);
@@ -277,4 +427,13 @@ void GameApp::DrawPanel(float x, float y, float width, float height){
     // border
     SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);
     SDL_RenderRect(renderer, &panel_rect);
+}
+
+SDL_Texture* GameApp::LoadTexture(const char* path){
+    SDL_Texture* texture = IMG_LoadTexture(renderer,path);
+    if (!texture) {
+        SDL_Log("Couldn't create texture: %s", SDL_GetError());
+        return nullptr;
+    }
+    return texture;
 }
