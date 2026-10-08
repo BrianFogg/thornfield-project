@@ -28,6 +28,7 @@ private:
     GameTime game_time;
 
     void DrawText(const std::string& text, float x, float y);
+    void DrawPanel(float x, float y, float width, float height);
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

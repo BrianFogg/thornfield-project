@@ -195,29 +195,35 @@ void GameApp::Render() {
         growth_text = std::string("Growth: ") + GrowthStageToString(current_tile.crop->GetGrowthStage());
     }
 
-    std::string farming_text = "Farming";
+    std::string farming_text = "FARMING";
     std::string till_text = "T Till";
     std::string plant_text = "P Plant";
     std::string harvest_text = "H Harvest";
 
     //Draw Text
-    DrawText(title,sidebar_x,20);
-    DrawText(day_text,sidebar_x,55);
-    DrawText(season_text,sidebar_x+season_offset_x,55);
+    int text_x = sidebar_x + panel_padding;
 
-    DrawText(inventory_text,sidebar_x,100);
-    DrawText(wheat_text,sidebar_x,130);
+    DrawPanel(sidebar_x, 10, 400, 80);
+    DrawText(title, text_x, 20);
+    DrawText(day_text, text_x, 55);
+    DrawText(season_text, text_x + season_offset_x, 55);
 
-    DrawText(tile_text,sidebar_x,180);
-    DrawText(position_text,sidebar_x,210);
-    DrawText(terrain_text,sidebar_x,240);
-    DrawText(crop_text,sidebar_x,270);
-    DrawText(growth_text,sidebar_x,300);
+    DrawPanel(sidebar_x, 100, 400, 75);
+    DrawText(inventory_text, text_x, 110);
+    DrawText(wheat_text, text_x, 140);
 
-    DrawText(farming_text,sidebar_x,350);
-    DrawText(till_text,sidebar_x,380);
-    DrawText(plant_text,sidebar_x,410);
-    DrawText(harvest_text,sidebar_x,440);
+    DrawPanel(sidebar_x, 185, 400, 155);
+    DrawText(tile_text, text_x, 195);
+    DrawText(position_text, text_x, 225);
+    DrawText(terrain_text, text_x, 255);
+    DrawText(crop_text, text_x, 285);
+    DrawText(growth_text, text_x, 315);
+
+    DrawPanel(sidebar_x, 350, 400, 125);
+    DrawText(farming_text, text_x, 360);
+    DrawText(till_text, text_x, 390);
+    DrawText(plant_text, text_x, 420);
+    DrawText(harvest_text, text_x, 450);
 
     //Present new screen
     SDL_RenderPresent(renderer);
@@ -259,4 +265,16 @@ void GameApp::DrawText(const std::string& text, float x, float y){
 
     SDL_DestroyTexture(texture);
     SDL_DestroySurface(surface);
+}
+
+void GameApp::DrawPanel(float x, float y, float width, float height){
+    SDL_FRect panel_rect = {x, y, width, height};
+
+    // fill
+    SDL_SetRenderDrawColor(renderer, 45, 37, 30, 255);
+    SDL_RenderFillRect(renderer, &panel_rect);
+
+    // border
+    SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);
+    SDL_RenderRect(renderer, &panel_rect);
 }
