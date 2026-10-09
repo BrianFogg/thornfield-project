@@ -1,43 +1,82 @@
-# CMake build output
+#c++
 build/
 out/
+cmake-build-*/
 
-# CMake generated files
-CMakeCache.txt
 CMakeFiles/
+CMakeCache.txt
 cmake_install.cmake
-Makefile
+CTestTestfile.cmake
+compile_commands.json
 
-# Visual Studio
 .vs/
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
 
-# VS Code
-.vscode/
-
-# Compiled binaries / objects
-*.exe
-*.dll
-*.lib
 *.obj
+*.o
+*.lib
+*.dll
+*.exe
 *.pdb
 *.ilk
 
-# Python
-__pycache__/
-*.pyc
+*.user
+*.suo
+*.vcxproj.user
+
+vcpkg_installed/
+
+
+#rust
+target/
+
+#python
 .venv/
 venv/
 
-# OS junk
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.coverage
+htmlcov/
+
+
+#ai
+checkpoints/
+runs/
+wandb/
+tensorboard/
+
+*.pt
+*.pth
+
+# Uncomment later if exporting ai models should not be committed:
+# *.onnx
+
+#env
+.env
+.env.*
+!.env.example
+
+#logs
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+
+tmp/
+temp/
+
+#vscode
+.vscode/
+
 .DS_Store
 Thumbs.db
-
-# MAC
-vcpkg_installed/
+desktop.ini
 
 #Design Ideas
 milestone_goals/

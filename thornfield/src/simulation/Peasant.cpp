@@ -1,6 +1,8 @@
 #include "Peasant.h"
 #include "world/Farm.h"
 
+#include <optional>
+
 bool Peasant::TryMove(int dx, int dy, const Farm& farm){
     int target_x = grid_x + dx;
     int target_y = grid_y + dy;
@@ -8,6 +10,11 @@ bool Peasant::TryMove(int dx, int dy, const Farm& farm){
     if (!farm.IsWalkable(target_x,target_y)){
         return false;
     }
+
+    if (dx < 0){direction=Direction::Left;}
+    else if (dx > 0){direction=Direction::Right;}
+    else if (dy < 0){direction=Direction::Up;}
+    else if (dy > 0){direction=Direction::Down;}
 
     grid_x = target_x;
     grid_y = target_y;

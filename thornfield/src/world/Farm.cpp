@@ -8,9 +8,6 @@ Farm::Farm()
     GetTile(3, 2).type = TileType::Water;
     GetTile(4, 1).type = TileType::Water;
     GetTile(1, 4).type = TileType::Water;
-
-    GetTile(8, 8).type = TileType::Soil;
-    GetTile(8, 8).crop.emplace(CropType::Wheat);
 }
 
 Tile& Farm::GetTile(int x, int y){
@@ -47,7 +44,7 @@ bool Farm::IsWalkable(int x, int y) const{
         case(TileType::Water):
             return false;
         case(TileType::Stone):
-            return true;
+            return false;
     }
     return false;
 }

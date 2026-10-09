@@ -160,7 +160,7 @@ bool GameApp::Initialize() {
     wheat_mature_texture = LoadTexture("assets/crops/wheat_mature_64.png");
     if (!wheat_mature_texture) {return false;}
 
-    peasant_texture = LoadTexture("assets/characters/peasant_64.png");
+    peasant_texture = LoadTexture("assets/characters/peasant_walk_4x4.png");
     if (!peasant_texture) {return false;}
 
     wheat_icon = LoadTexture("assets/ui/wheat_icon_32.png");
@@ -237,8 +237,38 @@ void GameApp::ProcessEvents() {
 
 void GameApp::Update(float delta_time) {
     int days_advanced = game_time.Update(delta_time);
-    if (days_advanced > 0){
+
+    if (days_advanced > 0) {
         farm.AdvanceCrops(days_advanced);
+    }
+
+    int current_x = peasant.GetGridX();
+    int current_y = peasant.GetGridY();
+
+    if (current_x != previous_peasant_grid_x ||
+        current_y != previous_peasant_grid_y) {
+
+        peasant_walk_animation_active = true;
+        peasant_animation_frame = 0;
+        peasant_animation_timer = 0.0f;
+
+        previous_peasant_grid_x = current_x;
+        previous_peasant_grid_y = current_y;
+    }
+
+    if (peasant_walk_animation_active) {
+        peasant_animation_timer += delta_time;
+
+        if (peasant_animation_timer >= peasant_frame_duration) {
+            peasant_animation_timer -= peasant_frame_duration;
+            peasant_animation_frame++;
+
+            if (peasant_animation_frame >= 4) {
+                peasant_animation_frame = 0;
+                peasant_animation_timer = 0.0f;
+                peasant_walk_animation_active = false;
+            }
+        }
     }
 }
 
@@ -291,11 +321,29 @@ void GameApp::Render() {
     }
 
 
-    //Draw peasant
+    // Draw peasant
     float screen_x = peasant.GetGridX() * tile_size;
     float screen_y = peasant.GetGridY() * tile_size;
-    SDL_FRect peasant_rectangle = {screen_x,screen_y,50.0f,50.0f};
-    SDL_RenderTexture(renderer,peasant_texture,nullptr,&peasant_rectangle);
+
+    SDL_FRect peasant_destination = {screen_x,screen_y,64.0f,64.0f};
+    SDL_FRect peasant_source = {static_cast<float>(peasant_animation_frame) * 64.0f,0.0f,64.0f,64.0f};
+
+    switch (peasant.GetDirection()) {
+        case Direction::Down:
+            peasant_source.y = 0.0f;
+            break;
+        case Direction::Left:
+            peasant_source.y = 64.0f;
+            break;
+        case Direction::Right:
+            peasant_source.y = 128.0f;
+            break;
+        case Direction::Up:
+            peasant_source.y = 192.0f;
+            break;
+    }
+
+    SDL_RenderTexture(renderer,peasant_texture,&peasant_source,&peasant_destination);
 
     //Adding Text
     std::string title = "THORNFIELD";

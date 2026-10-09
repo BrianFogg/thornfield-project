@@ -39,9 +39,16 @@ private:
 
     SDL_Texture* peasant_texture = nullptr;
 
+    int peasant_animation_frame = 0;
+    float peasant_animation_timer = 0.0f;
+    float peasant_frame_duration = 0.12f;
+    bool peasant_walk_animation_active = false;
+
+    int previous_peasant_grid_x = 0;
+    int previous_peasant_grid_y = 0;
+
     int sidebar_x = 690;
     int season_offset_x = 180;
-    int line_spacing = 30;
     int panel_padding = 20;
 
     Farm farm;

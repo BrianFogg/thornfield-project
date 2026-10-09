@@ -1,15 +1,20 @@
 # Thornfield
 
-A fantasy farming village project for learning C++, game development, AI, simulation, and robotics.
+**Thornfield** is a fantasy farming simulation this project starts as a small tile-based farm where a peasant can move around the world, till soil, plant wheat, watch crops grow through multiple stages, harvest them, and manage inventory as days and seasons pass.
 
-The project is split into two layers:
+In the future, I would like to expand thornfield into a larger configurable world with multiple AI-controlled peasants, pathfinding, economic systems, markets, and reinforcement-learning agents that can learn how to farm, sell resources, and develop strategies for maximizing profit over time.
 
-- `thornfield_core` — simulation/world code with no SDL dependency.
-- `thornfield` — the SDL application that displays and interacts with the simulation.
+## Why I’m Building Thornfield
 
+Thornfield is a personal learning project designed to combine several areas I want to become stronger in: modern C++, Rust, game architecture, simulation design, pathfinding, artificial intelligence, reinforcement learning, and eventually robotics.
 
-## Tech stack
+Another major reason for building Thornfield is to use it as a visual simulation environment for developing and experimenting with AI agents.
 
+This game provides a controlled world where an agent can observe state, make decisions, take actions, and receive measurable outcomes. That makes it a useful environment for exploring pathfinding, decision-making, reinforcement learning, multi-agent behavior, and economic strategy.
+
+## Thornfield Simulation
+
+### Tech stack
 - C++20
 - SDL3
 - SDL3_ttf
@@ -17,19 +22,43 @@ The project is split into two layers:
 - CMake
 - vcpkg manifest mode
 
-## Current Screenshot
-![Thornfield current screen](docs/images/current_screenshot.png)
+The project is split into two layers:
 
-## Build instructions
+- `thornfield_core` — simulation/world code with no SDL dependency.
+- `thornfield` — the SDL application that displays and interacts with the simulation.
 
-### Windows
+
+### Current Screenshot
+![Thornfield current screen](docs/images/thornfield_simulation_current_screenshot.png)
+
+### Controls
+
+#### Arrow Keys - Move
+- T          - Till
+- P          - Plant (Wheat)
+- H          - Harvest
+
+### Build instructions
+
+#### Windows
 
 1. Configure: `cmake --preset windows-debug`
 2. Build: `cmake --build --preset windows-debug`
 3. Run: `.\build\windows\Debug\thornfield.exe`
 
-### macOS
+#### macOS
 
 1. Configure: `cmake --preset mac-debug`
 2. Build: `cmake --build --preset mac-debug`
 3. Run: `./build/mac/thornfield`
+
+
+## Thornfield Observer
+
+### Tech stack
+- Rust
+
+## Thornfield AI
+
+### Tech stack
+- Python
