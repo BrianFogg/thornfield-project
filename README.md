@@ -6,7 +6,7 @@ In the future, I would like to expand thornfield into a larger configurable worl
 
 ## Why I’m Building Thornfield
 
-Thornfield is a personal learning project designed to combine several areas I want to become stronger in: modern C++, Rust, game architecture, simulation design, pathfinding, artificial intelligence, reinforcement learning, and eventually robotics.
+Thornfield is a personal learning project designed to combine several areas I want to become stronger in: modern C++, Rust, Python, game architecture, simulation design, pathfinding, artificial intelligence, reinforcement learning, and eventually robotics.
 
 Another major reason for building Thornfield is to use it as a visual simulation environment for developing and experimenting with AI agents.
 
@@ -30,6 +30,13 @@ The project is split into two layers:
 
 ### Current Screenshot
 ![Thornfield current screen](docs/images/thornfield_simulation_current_screenshot.png)
+
+#### Map Config Values
+- G          - Grass
+- S          - Soil
+- W          - Water
+- R          - Rock/Stone
+- P          - Peasant
 
 ### Controls
 

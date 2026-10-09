@@ -4,7 +4,7 @@
 
 int main(int argc, char* argv[])
 {
-    GameApp game(1120, 720);
+    GameApp game(1200, 720);
 
     if (!game.Initialize()){return 1;}
     

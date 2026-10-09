@@ -21,6 +21,7 @@ private:
 
 public:
     Peasant() = default;
+    Peasant(int grid_x, int grid_y);
 
     int GetGridX() const {return grid_x;}
     int GetGridY() const {return grid_y;}
@@ -33,4 +34,5 @@ public:
 
     bool HarvestCurrentTile(Farm& farm);
 
+    void SetGridPosition(int x, int y){grid_x = x;grid_y = y;}
 };

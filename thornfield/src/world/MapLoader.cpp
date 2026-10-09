@@ -1,0 +1,69 @@
+#include "MapLoader.h"
+#include <fstream>
+#include <stdexcept>
+#include <limits>
+
+LoadedMap LoadFromFile(const std::string& path) {
+    std::ifstream file(path);
+
+    if (!file) {throw std::runtime_error("Opening file has failed");}
+
+    int width;
+    int height;
+
+    file >> width >> height;
+
+    if (!file) {throw std::runtime_error("Failed to read map dimensions");}
+
+    Farm farm(width, height);
+    LoadedMap map{farm, -1, -1};
+
+    file.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    std::string line;
+    int line_count = 0;
+    int spawn_count = 0;
+
+    while (std::getline(file, line)) {
+
+        if (line_count >= height) {throw std::runtime_error("Map has too many rows");}
+        if (static_cast<int>(line.size()) != width) {throw std::runtime_error("Map row has incorrect width");}
+
+        for (int i = 0; i < width; i++) {
+
+            switch (line[i]) {
+                case 'G':
+                    farm.GetTile(i, line_count).type = TileType::Grass;
+                    break;
+                case 'S':
+                    farm.GetTile(i, line_count).type = TileType::Soil;
+                    break;
+                case 'W':
+                    farm.GetTile(i, line_count).type = TileType::Water;
+                    break;
+                case 'R':
+                    farm.GetTile(i, line_count).type = TileType::Stone;
+                    break;
+                case 'P':
+                    farm.GetTile(i, line_count).type = TileType::Grass;
+
+                    map.spawn_x = i;
+                    map.spawn_y = line_count;
+
+                    spawn_count++;
+                    break;
+
+                default:
+                    throw std::runtime_error("Unknown map character");
+            }
+        }
+
+        line_count++;
+    }
+
+    if (line_count != height) {throw std::runtime_error("Map has incorrect number of rows");}
+    if (spawn_count != 1) {throw std::runtime_error("Map must contain exactly one peasant spawn");}
+
+    map.farm = farm;
+    return map;
+}

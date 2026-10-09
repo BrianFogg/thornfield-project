@@ -1,6 +1,7 @@
 #include <string>
 
 #include "GameApp.h"
+#include "world/MapLoader.h"
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height) {
@@ -183,6 +184,13 @@ bool GameApp::Initialize() {
 
     winter_icon = LoadTexture("assets/ui/winter_icon_32.png");
     if (!winter_icon) {return false;}
+
+    LoadedMap map = LoadFromFile("data/maps/thornfield_farm.map");
+    farm = map.farm;
+    peasant.SetGridPosition(map.spawn_x,map.spawn_y);
+    previous_peasant_grid_x = peasant.GetGridX();
+    previous_peasant_grid_y = peasant.GetGridY();
+
     return true;
 }
 

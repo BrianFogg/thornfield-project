@@ -6,11 +6,12 @@
 
 class Farm {
 private:
-    int width = 10;
-    int height = 10;
+    int width;
+    int height;
     std::vector<Tile> tiles;
 public:
     Farm();
+    Farm(int width,int height);
 
     Tile& GetTile(int x, int y);
     const Tile& GetTile(int x, int y) const;

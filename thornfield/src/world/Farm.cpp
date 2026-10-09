@@ -2,12 +2,22 @@
 #include <stdexcept>
 
 Farm::Farm()
-    : tiles(width * height)
+    : width(10),height(10),tiles(width * height)
 {
     GetTile(1, 1).type = TileType::Water;
     GetTile(3, 2).type = TileType::Water;
     GetTile(4, 1).type = TileType::Water;
     GetTile(1, 4).type = TileType::Water;
+}
+
+Farm::Farm(int width, int height)
+    : width(width),height(height)
+{
+    if (width <= 0 || height <= 0) {
+        throw std::invalid_argument("Farm dimensions must be positive");
+    }
+
+    tiles.resize(width * height);
 }
 
 Tile& Farm::GetTile(int x, int y){

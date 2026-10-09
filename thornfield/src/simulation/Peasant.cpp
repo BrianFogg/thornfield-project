@@ -3,6 +3,10 @@
 
 #include <optional>
 
+Peasant::Peasant(int grid_x, int grid_y)
+    : grid_x(grid_x),grid_y(grid_y)
+{}
+
 bool Peasant::TryMove(int dx, int dy, const Farm& farm){
     int target_x = grid_x + dx;
     int target_y = grid_y + dy;
