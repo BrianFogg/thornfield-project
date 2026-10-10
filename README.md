@@ -4,6 +4,8 @@
 
 In the future, I would like to expand thornfield into a larger configurable world with multiple AI-controlled peasants, pathfinding, economic systems, markets, and reinforcement-learning agents that can learn how to farm, sell resources, and develop strategies for maximizing profit over time.
 
+**Built by me, with an AI LLM used as a mentor for code review, asset creation, planning discussions and occasional code examples and debugging not as a substitute for my own design decisions or understanding of the code.**
+
 ## Why I’m Building Thornfield
 
 Thornfield is a personal learning project designed to combine several areas I want to become stronger in: modern C++, Rust, Python, game architecture, simulation design, pathfinding, artificial intelligence, reinforcement learning, and eventually robotics.
