@@ -49,6 +49,8 @@ The project is split into two layers:
 
 ### Build instructions
 
+Navigate to the folder **thornfield**, inside of terminal before running below commands.
+
 #### Windows
 
 1. Configure: `cmake --preset windows-debug`
@@ -66,6 +68,21 @@ The project is split into two layers:
 
 ### Tech stack
 - Rust
+- Egui
+- Serde
+- Serde_json
+
+### Current Screenshot
+![Thornfield current screen](docs/images/thornfield_observer_current_screenshot.png)
+
+### Build instructions
+
+Navigate to the folder **thornfield-observer**, inside of terminal before running below commands.
+
+#### Windows / macOS
+
+1. Cargo Build
+2. Cargo Run
 
 ## Thornfield AI
 
