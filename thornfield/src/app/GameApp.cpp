@@ -4,7 +4,7 @@
 #include "world/MapLoader.h"
 
 GameApp::GameApp(int window_width, int window_height)
-    : window_width(window_width), window_height(window_height) {
+    : window_width(window_width), window_height(window_height), camera(10, 8) {
 }
 
 GameApp::~GameApp() {
@@ -253,6 +253,10 @@ void GameApp::Update(float delta_time) {
     int current_x = peasant.GetGridX();
     int current_y = peasant.GetGridY();
 
+    int desired_camera_x = current_x - camera.GetVisibleWidth() / 2;
+    int desired_camera_y = current_y - camera.GetVisibleHeight() / 2;
+    camera.SetPosition(desired_camera_x,desired_camera_y,farm.GetWidth(),farm.GetHeight());
+
     if (current_x != previous_peasant_grid_x ||
         current_y != previous_peasant_grid_y) {
 
@@ -288,9 +292,14 @@ void GameApp::Render() {
     int farm_width = farm.GetWidth();
     int farm_height = farm.GetHeight();
 
-    for (int x = 0;x < farm_width; x++){
-        for (int y = 0;y < farm_height; y++){
-            const Tile& current_tile = farm.GetTile(x, y);
+    for (int x = 0;x < camera.GetVisibleWidth(); x++){
+        for (int y = 0;y < camera.GetVisibleHeight(); y++){
+
+            int world_x = camera.GetTileX() + x;
+            int world_y = camera.GetTileY() + y;
+            if (!farm.IsInBounds(world_x, world_y)) {continue;}
+
+            const Tile& current_tile = farm.GetTile(world_x, world_y);
             SDL_FRect rect = {tile_size * x,tile_size * y,tile_size,tile_size};
 
             switch(current_tile.type){
@@ -330,8 +339,8 @@ void GameApp::Render() {
 
 
     // Draw peasant
-    float screen_x = peasant.GetGridX() * tile_size;
-    float screen_y = peasant.GetGridY() * tile_size;
+    float screen_x =(peasant.GetGridX() - camera.GetTileX()) * tile_size;
+    float screen_y =(peasant.GetGridY() - camera.GetTileY()) * tile_size;
 
     SDL_FRect peasant_destination = {screen_x,screen_y,64.0f,64.0f};
     SDL_FRect peasant_source = {static_cast<float>(peasant_animation_frame) * 64.0f,0.0f,64.0f,64.0f};

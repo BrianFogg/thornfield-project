@@ -8,6 +8,7 @@
 #include "world/Farm.h"
 #include "simulation/Peasant.h"
 #include "simulation/GameTime.h"
+#include "Camera.h"
 
 class GameApp {
 private:
@@ -47,13 +48,14 @@ private:
     int previous_peasant_grid_x = 0;
     int previous_peasant_grid_y = 0;
 
-    int sidebar_x = 788;;
+    int sidebar_x = 788;
     int season_offset_x = 180;
     int panel_padding = 20;
 
     Farm farm;
     Peasant peasant;
     GameTime game_time;
+    Camera camera;
 
     void DrawText(const std::string& text, float x, float y);
     void DrawPanel(float x, float y, float width, float height);

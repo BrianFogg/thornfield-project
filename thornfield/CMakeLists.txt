@@ -26,6 +26,7 @@ target_include_directories(thornfield_core PUBLIC
 add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
+    src/app/Camera.cpp
 )
 
 target_include_directories(thornfield PRIVATE
