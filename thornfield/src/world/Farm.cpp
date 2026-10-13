@@ -3,12 +3,7 @@
 
 Farm::Farm()
     : width(10),height(10),tiles(width * height)
-{
-    GetTile(1, 1).type = TileType::Water;
-    GetTile(3, 2).type = TileType::Water;
-    GetTile(4, 1).type = TileType::Water;
-    GetTile(1, 4).type = TileType::Water;
-}
+{}
 
 Farm::Farm(int width, int height)
     : width(width),height(height)

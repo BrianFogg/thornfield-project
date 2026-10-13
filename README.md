@@ -1,6 +1,6 @@
 # Thornfield
 
-**Thornfield** is a fantasy farming simulation this project starts as a small tile-based farm where a peasant can move around the world, till soil, plant wheat, watch crops grow through multiple stages, harvest them, and manage inventory as days and seasons pass.
+**Thornfield** is a fantasy farming simulation this project starts as a small tile-based farm where a peasant can move around the world, till soil, plant crops, watch crops grow through multiple stages, harvest them, and manage inventory as days and seasons pass.
 
 In the future, I would like to expand thornfield into a larger configurable world with multiple AI-controlled peasants, pathfinding, economic systems, markets, and reinforcement-learning agents that can learn how to farm, sell resources, and develop strategies for maximizing profit over time.
 
@@ -11,8 +11,6 @@ In the future, I would like to expand thornfield into a larger configurable worl
 Thornfield is a personal learning project designed to combine several areas I want to become stronger in: modern C++, Rust, Python, game architecture, simulation design, pathfinding, artificial intelligence, reinforcement learning, and eventually robotics.
 
 Another major reason for building Thornfield is to use it as a visual simulation environment for developing and experimenting with AI agents.
-
-This game provides a controlled world where an agent can observe state, make decisions, take actions, and receive measurable outcomes. That makes it a useful environment for exploring pathfinding, decision-making, reinforcement learning, multi-agent behavior, and economic strategy.
 
 ## Thornfield Simulation
 
@@ -57,6 +55,7 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | `T` | Till soil |
 | `P` | Plant wheat |
 | `H` | Harvest |
+| `F1` | Debug Mode |
 
 ### Build instructions
 

@@ -27,6 +27,7 @@ LoadedMap LoadFromFile(const std::string& path) {
     while (std::getline(file, line)) {
 
         if (line_count >= height) {throw std::runtime_error("Map has too many rows");}
+        if (!line.empty() && line.back() == '\r') {line.pop_back();}
         if (static_cast<int>(line.size()) != width) {throw std::runtime_error("Map row has incorrect width");}
 
         for (int i = 0; i < width; i++) {

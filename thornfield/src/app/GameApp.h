@@ -19,6 +19,7 @@ private:
     bool running = true;
 
     TTF_Font* font = nullptr;
+    TTF_Font* debug_font = nullptr;
 
     SDL_Texture* grass_texture = nullptr;
     SDL_Texture* soil_texture = nullptr;
@@ -58,7 +59,9 @@ private:
     GameTime game_time;
     Camera camera;
 
-    void DrawText(const std::string& text, float x, float y);
+    bool debug_overlay_enabled = false;
+
+    void DrawText(const std::string& text, float x, float y, TTF_Font* text_font);
     void DrawPanel(float x, float y, float width, float height);
     SDL_Texture* LoadTexture(const char* path);
 public:

@@ -98,6 +98,11 @@ GameApp::~GameApp() {
         font = nullptr;
     }
 
+    if (debug_font){
+        TTF_CloseFont(debug_font);
+        debug_font = nullptr;
+    }
+
     TTF_Quit();
 
     if (renderer) {
@@ -133,6 +138,12 @@ bool GameApp::Initialize() {
 
     if (!TTF_Init()) {
         SDL_Log("SDL TTF could not be initialized: %s", SDL_GetError());
+        return false;
+    }
+
+    debug_font = TTF_OpenFont("assets/fonts/PixelifySans.ttf",14.0f);
+    if (!debug_font){
+        SDL_Log("SDL debug font could not be loaded: %s", SDL_GetError());
         return false;
     }
 
@@ -246,6 +257,9 @@ void GameApp::ProcessEvents() {
                 case(SDL_SCANCODE_H):
                     peasant.HarvestCurrentTile(farm);
                     break;
+                case(SDL_SCANCODE_F1):
+                    debug_overlay_enabled = !debug_overlay_enabled;
+                    break;
             }
         }
     }
@@ -297,9 +311,6 @@ void GameApp::Render() {
     SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
     SDL_RenderClear(renderer);
 
-    int farm_width = farm.GetWidth();
-    int farm_height = farm.GetHeight();
-
     for (int x = 0;x < camera.GetVisibleWidth(); x++){
         for (int y = 0;y < camera.GetVisibleHeight(); y++){
 
@@ -349,6 +360,15 @@ void GameApp::Render() {
                         SDL_RenderTexture(renderer,tree_texture,nullptr,&rect);
                         break;
                 }
+            }
+            //Debug rectangle overlay
+            if(debug_overlay_enabled){
+                SDL_SetRenderDrawColor(renderer, 170, 70, 70, 255);
+                if (farm.IsWalkable(world_x,world_y)){SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);}
+                SDL_RenderRect(renderer, &rect);
+
+                std::string debug_location = "(" + std::to_string(world_x) + "," + std::to_string(world_y) + ")";
+                DrawText(debug_location, rect.x + 3, rect.y + 3,debug_font);
             }
         }
     }
@@ -431,29 +451,29 @@ void GameApp::Render() {
 
     DrawPanel(sidebar_x, 10, 400, 80);
     SDL_RenderTexture(renderer, current_season_icon, nullptr, &season_icon_rect);
-    DrawText(title, text_x + 40, 20);
-    DrawText(day_text, text_x, 55);
-    DrawText(season_text, text_x + season_offset_x, 55);
+    DrawText(title, text_x + 40, 20,font);
+    DrawText(day_text, text_x, 55,font);
+    DrawText(season_text, text_x + season_offset_x, 55,font);
 
     DrawPanel(sidebar_x, 100, 400, 75);
     SDL_RenderTexture(renderer, wheat_icon, nullptr, &wheat_icon_rect);
-    DrawText(inventory_text, text_x + 40, 110);
-    DrawText(wheat_text, text_x, 140);
+    DrawText(inventory_text, text_x + 40, 110,font);
+    DrawText(wheat_text, text_x, 140,font);
 
     DrawPanel(sidebar_x, 185, 400, 155);
     SDL_RenderTexture(renderer, tile_icon, nullptr, &tile_icon_rect);
-    DrawText(tile_text, text_x + 40, 195);
-    DrawText(position_text, text_x, 225);
-    DrawText(terrain_text, text_x, 255);
-    DrawText(crop_text, text_x, 285);
-    DrawText(growth_text, text_x, 315);
+    DrawText(tile_text, text_x + 40, 195,font);
+    DrawText(position_text, text_x, 225,font);
+    DrawText(terrain_text, text_x, 255,font);
+    DrawText(crop_text, text_x, 285,font);
+    DrawText(growth_text, text_x, 315,font);
 
     DrawPanel(sidebar_x, 350, 400, 125);
     SDL_RenderTexture(renderer, hoe_icon, nullptr, &hoe_icon_rect);
-    DrawText(farming_text, text_x + 40, 360);
-    DrawText(till_text, text_x, 390);
-    DrawText(plant_text, text_x, 420);
-    DrawText(harvest_text, text_x, 450);
+    DrawText(farming_text, text_x + 40, 360,font);
+    DrawText(till_text, text_x, 390,font);
+    DrawText(plant_text, text_x, 420,font);
+    DrawText(harvest_text, text_x, 450,font);
 
     //Present new screen
     SDL_RenderPresent(renderer);
@@ -463,10 +483,10 @@ void GameApp::Quit() {
     running = false;
 }
 
-void GameApp::DrawText(const std::string& text, float x, float y){
+void GameApp::DrawText(const std::string& text, float x, float y,TTF_Font* text_font){
     SDL_Color color {255, 255, 255, 255};
 
-    SDL_Surface* surface = TTF_RenderText_Blended(font,text.c_str(),text.size(),color);
+    SDL_Surface* surface = TTF_RenderText_Blended(text_font,text.c_str(),text.size(),color);
     if (!surface){
         SDL_Log("Create text surface failed: %s", SDL_GetError());
         return;
