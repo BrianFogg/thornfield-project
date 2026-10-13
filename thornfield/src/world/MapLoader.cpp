@@ -44,6 +44,10 @@ LoadedMap LoadFromFile(const std::string& path) {
                 case 'R':
                     farm.GetTile(i, line_count).type = TileType::Stone;
                     break;
+                case 'T':
+                    farm.GetTile(i, line_count).type = TileType::Grass;
+                    farm.GetTile(i, line_count).world_object.emplace( WorldObjectType::Tree);
+                    break;
                 case 'P':
                     farm.GetTile(i, line_count).type = TileType::Grass;
 

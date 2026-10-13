@@ -24,6 +24,7 @@ private:
     SDL_Texture* soil_texture = nullptr;
     SDL_Texture* water_texture = nullptr;
     SDL_Texture* stone_texture = nullptr;
+    SDL_Texture* tree_texture = nullptr;
 
     SDL_Texture* wheat_seed_texture = nullptr;
     SDL_Texture* wheat_sprout_texture = nullptr;

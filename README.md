@@ -39,6 +39,7 @@ The project is split into two layers:
 - W          - Water
 - R          - Rock/Stone
 - P          - Peasant
+- T          - Tree on Grass
 
 ### Controls
 

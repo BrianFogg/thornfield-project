@@ -68,6 +68,11 @@ GameApp::~GameApp() {
         wheat_seed_texture = nullptr;
     }
 
+    if (tree_texture){
+        SDL_DestroyTexture(tree_texture);
+        tree_texture = nullptr;
+    }
+
     if (grass_texture){
         SDL_DestroyTexture(grass_texture);
         grass_texture = nullptr;
@@ -148,6 +153,9 @@ bool GameApp::Initialize() {
 
     stone_texture = LoadTexture("assets/tiles/stone_64.png");
     if (!stone_texture) {return false;}
+
+    tree_texture = LoadTexture("assets/objects/tree_64.png");
+    if (!tree_texture) {return false;}
 
     wheat_seed_texture = LoadTexture("assets/crops/wheat_seed_64.png");
     if (!wheat_seed_texture) {return false;}
@@ -334,9 +342,16 @@ void GameApp::Render() {
                         break;
                 }
             }
+            //Render World Objects
+            if (current_tile.world_object.has_value()){
+                switch(current_tile.world_object->type){
+                    case(WorldObjectType::Tree):
+                        SDL_RenderTexture(renderer,tree_texture,nullptr,&rect);
+                        break;
+                }
+            }
         }
     }
-
 
     // Draw peasant
     float screen_x =(peasant.GetGridX() - camera.GetTileX()) * tile_size;

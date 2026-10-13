@@ -46,6 +46,13 @@ bool Farm::IsWalkable(int x, int y) const{
     if (!IsInBounds(x, y)){return false;}
 
     const Tile& tile = GetTile(x,y);
+    if (tile.world_object.has_value()){
+        switch(tile.world_object->type){
+            case(WorldObjectType::Tree):
+                return false;
+        }
+    }
+
     switch(tile.type){
         case (TileType::Grass):
             return true;
