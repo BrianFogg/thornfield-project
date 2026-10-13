@@ -17,6 +17,7 @@ add_library(thornfield_core
     src/simulation/Crop.cpp
     src/world/Tile.cpp
     src/world/MapLoader.cpp
+    src/pathfinding/BreadthFirstSearch.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
