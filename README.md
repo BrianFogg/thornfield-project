@@ -17,12 +17,15 @@ This game provides a controlled world where an agent can observe state, make dec
 ## Thornfield Simulation
 
 ### Tech stack
-- C++20
-- SDL3
-- SDL3_ttf
-- SDL3_image
-- CMake
-- vcpkg manifest mode
+
+| Technology | Purpose |
+|---|---|
+| **C++20** | Core game and simulation logic |
+| **SDL3** | Windowing, input, and rendering |
+| **SDL3_ttf** | Text and font rendering |
+| **SDL3_image** | PNG/image loading |
+| **CMake** | Build configuration |
+| **vcpkg (manifest mode)** | Dependency management |
 
 The project is split into two layers:
 
@@ -33,20 +36,27 @@ The project is split into two layers:
 ### Current Screenshot
 ![Thornfield current screen](docs/images/thornfield_simulation_current_screenshot.png)
 
-#### Map Config Values
-- G          - Grass
-- S          - Soil
-- W          - Water
-- R          - Rock/Stone
-- P          - Peasant
-- T          - Tree on Grass
+## Map Configuration
 
-### Controls
+Thornfield maps use single-character symbols to define terrain, objects, and spawn locations.
 
-#### Arrow Keys - Move
-- T          - Till
-- P          - Plant (Wheat)
-- H          - Harvest
+| Symbol | Meaning |
+|---|---|
+| `G` | Grass |
+| `S` | Soil |
+| `W` | Water |
+| `R` | Rock / Stone |
+| `P` | Peasant spawn |
+| `T` | Tree on Grass |
+
+## Controls
+
+| Key | Action |
+|---|---|
+| `← ↑ ↓ →` | Move |
+| `T` | Till soil |
+| `P` | Plant wheat |
+| `H` | Harvest |
 
 ### Build instructions
 
@@ -68,10 +78,13 @@ Navigate to the folder **thornfield**, inside of terminal before running below c
 ## Thornfield Observer
 
 ### Tech stack
-- Rust
-- Egui
-- Serde
-- Serde_json
+
+| Technology | Purpose |
+|---|---|
+| **Rust** | Core application logic and desktop tooling |
+| **egui / eframe** | Native desktop UI and dashboard rendering |
+| **Serde** | Serialization and deserialization of telemetry data |
+| **serde_json** | JSON encoding/decoding for mock data and future telemetry messages |
 
 ### Current Screenshot
 ![Thornfield current screen](docs/images/thornfield_observer_current_screenshot.png)
@@ -82,10 +95,13 @@ Navigate to the folder **thornfield-observer**, inside of terminal before runnin
 
 #### Windows / macOS
 
-1. Cargo Build
-2. Cargo Run
+1. `Cargo Build`
+2. `Cargo Run`
 
 ## Thornfield AI
 
 ### Tech stack
+| Technology | Purpose |
+|---|---|
+| **Python** | Core AI Logic|
 - Python
