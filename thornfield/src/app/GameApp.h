@@ -4,11 +4,15 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3_image/SDL_image.h>
 #include <string>
+#include <optional>
 
 #include "world/Farm.h"
 #include "simulation/Peasant.h"
 #include "simulation/GameTime.h"
 #include "Camera.h"
+
+#include "pathfinding/GridPosition.h"
+#include "pathfinding/PathfindingResult.h"
 
 class GameApp {
 private:
@@ -42,6 +46,8 @@ private:
 
     SDL_Texture* peasant_texture = nullptr;
 
+    SDL_Texture* destination_flag_texture = nullptr;
+
     int peasant_animation_frame = 0;
     float peasant_animation_timer = 0.0f;
     float peasant_frame_duration = 0.12f;
@@ -60,6 +66,12 @@ private:
     Camera camera;
 
     bool debug_overlay_enabled = false;
+    PathfindingResult pathfinding_result;
+    std::optional<GridPosition> active_goal;
+
+    int path_step_index = 0;
+    float path_step_timer = 0.0f;
+    float path_step_interval = 0.20f;
 
     void DrawText(const std::string& text, float x, float y, TTF_Font* text_font);
     void DrawPanel(float x, float y, float width, float height);

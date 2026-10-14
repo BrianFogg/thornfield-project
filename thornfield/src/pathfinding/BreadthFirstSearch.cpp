@@ -6,6 +6,10 @@
 
 PathfindingResult RunBreadthFirstSearch(const Farm& farm,GridPosition start, GridPosition goal){
     PathfindingResult result;
+
+    if (!farm.IsWalkable(start.x, start.y)) {return result;}
+    if (!farm.IsWalkable(goal.x, goal.y)) {return result;}
+
     std::queue<GridPosition> frontier;
     std::vector<std::optional<GridPosition>> parents;
     parents.resize(farm.GetWidth() * farm.GetHeight());

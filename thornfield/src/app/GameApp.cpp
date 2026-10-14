@@ -3,11 +3,20 @@
 #include "GameApp.h"
 #include "world/MapLoader.h"
 
+#include "pathfinding/GridPosition.h"
+#include "pathfinding/PathfindingResult.h"
+#include "pathfinding/BreadthFirstSearch.h"
+
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
 }
 
 GameApp::~GameApp() {
+    if (destination_flag_texture){
+        SDL_DestroyTexture(destination_flag_texture);
+        destination_flag_texture = nullptr;
+    }
+
     if (wheat_icon){
         SDL_DestroyTexture(wheat_icon);
         wheat_icon = nullptr;
@@ -204,9 +213,14 @@ bool GameApp::Initialize() {
     winter_icon = LoadTexture("assets/ui/winter_icon_32.png");
     if (!winter_icon) {return false;}
 
+    destination_flag_texture = LoadTexture("assets/ui/destination_flag_64.png");
+    if (!destination_flag_texture) {return false;}
+
     LoadedMap map = LoadFromFile("data/maps/thornfield_farm.map");
+
     farm = map.farm;
     peasant.SetGridPosition(map.spawn_x,map.spawn_y);
+
     previous_peasant_grid_x = peasant.GetGridX();
     previous_peasant_grid_y = peasant.GetGridY();
 
@@ -232,20 +246,69 @@ void GameApp::ProcessEvents() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_EVENT_QUIT) {Quit();continue;}
+
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                int screen_tile_x = static_cast<int>(event.button.x / 64.0f);
+                int screen_tile_y = static_cast<int>(event.button.y / 64.0f);
+
+                bool visible_x = screen_tile_x >= 0 && screen_tile_x < camera.GetVisibleWidth();
+                bool visible_y = screen_tile_y >= 0 && screen_tile_y < camera.GetVisibleHeight();
+
+                if (visible_x && visible_y) {
+                    int world_x = camera.GetTileX() + screen_tile_x;
+                    int world_y = camera.GetTileY() + screen_tile_y;
+
+                    if (!farm.IsWalkable(world_x, world_y)) {continue;}
+
+                    active_goal = GridPosition{world_x,world_y};
+                    GridPosition start = {peasant.GetGridX(),peasant.GetGridY()};
+                    pathfinding_result = RunBreadthFirstSearch(farm, start, active_goal.value());
+                    path_step_timer = 0.0f;
+                    if (pathfinding_result.found && pathfinding_result.path.size() > 1) {
+                        path_step_index = 1;
+                    } else {
+                        path_step_index = 0;
+                    }
+                }
+            }
+            continue;
+        }
+
         if (event.type != SDL_EVENT_KEY_DOWN){continue;}
 
         if (!event.key.repeat){
             switch (event.key.scancode){
                 case(SDL_SCANCODE_LEFT):
+                    path_step_index = 0;
+                    path_step_timer = 0.0f;
+                    pathfinding_result = PathfindingResult{};
+                    active_goal.reset();
+
                     peasant.TryMove(-1, 0, farm);
                     break;
                 case(SDL_SCANCODE_RIGHT):
+                    path_step_index = 0;
+                    path_step_timer = 0.0f;
+                    pathfinding_result = PathfindingResult{};
+                    active_goal.reset();
+
                     peasant.TryMove( 1, 0, farm);
                     break;
                 case(SDL_SCANCODE_UP):
+                    path_step_index = 0;
+                    path_step_timer = 0.0f;
+                    pathfinding_result = PathfindingResult{};
+                    active_goal.reset();
+
                     peasant.TryMove( 0,-1, farm);
                     break;
                 case(SDL_SCANCODE_DOWN):
+                    path_step_index = 0;
+                    path_step_timer = 0.0f;
+                    pathfinding_result = PathfindingResult{};
+                    active_goal.reset();
+                    
                     peasant.TryMove( 0, 1, farm);
                     break;
                 case(SDL_SCANCODE_T):
@@ -272,6 +335,29 @@ void GameApp::Update(float delta_time) {
         farm.AdvanceCrops(days_advanced);
     }
 
+    //Path walking
+    if (path_step_index > 0 && static_cast<size_t>(path_step_index) < pathfinding_result.path.size()){
+
+        path_step_timer+=delta_time;
+        if (path_step_timer >= path_step_interval){
+            GridPosition next_tile = pathfinding_result.path[path_step_index];
+
+            int dx = next_tile.x - peasant.GetGridX();
+            int dy = next_tile.y - peasant.GetGridY();
+
+            peasant.TryMove(dx,dy,farm);
+
+            path_step_index+=1;
+            path_step_timer = 0.0f;
+
+            if (static_cast<size_t>(path_step_index) >= pathfinding_result.path.size()) {
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+            }
+        }
+    }
+
+    //Animation and camera
     int current_x = peasant.GetGridX();
     int current_y = peasant.GetGridY();
 
@@ -370,6 +456,51 @@ void GameApp::Render() {
                 std::string debug_location = "(" + std::to_string(world_x) + "," + std::to_string(world_y) + ")";
                 DrawText(debug_location, rect.x + 3, rect.y + 3,debug_font);
             }
+        }
+    }
+    if (debug_overlay_enabled) {
+        for (const GridPosition& visited : pathfinding_result.visited) {
+            bool visible_x = visited.x >= camera.GetTileX() && visited.x < camera.GetTileX() + camera.GetVisibleWidth();
+            bool visible_y = visited.y >= camera.GetTileY() && visited.y < camera.GetTileY() + camera.GetVisibleHeight();
+
+            if (!visible_x || !visible_y) {continue;}
+
+            float screen_x = (visited.x - camera.GetTileX()) * tile_size;
+            float screen_y = (visited.y - camera.GetTileY()) * tile_size;
+
+            SDL_FRect visited_rect = {screen_x + 8.0f,screen_y + 8.0f,tile_size - 16.0f,tile_size - 16.0f};
+
+            SDL_SetRenderDrawColor(renderer, 90, 150, 105, 255);
+            SDL_RenderRect(renderer, &visited_rect);
+        }
+    }
+
+    //Pathfinding rectangle outline
+    for (const GridPosition& step : pathfinding_result.path){
+
+        bool visible_x = step.x >= camera.GetTileX() && step.x < camera.GetTileX() + camera.GetVisibleWidth();
+        bool visible_y = step.y >= camera.GetTileY() && step.y < camera.GetTileY() + camera.GetVisibleHeight();
+
+        if (!visible_x || !visible_y) {continue;}
+
+        float screen_x = (step.x - camera.GetTileX()) * tile_size;
+        float screen_y = (step.y - camera.GetTileY()) * tile_size;
+        SDL_FRect rect = {screen_x,screen_y,tile_size,tile_size};
+        SDL_SetRenderDrawColor(renderer, 90, 170, 220, 255);
+        SDL_RenderRect(renderer, &rect);
+    }
+
+    //Destination flag
+    if (active_goal){
+        bool visible_x = active_goal.value().x >= camera.GetTileX() && active_goal.value().x < camera.GetTileX() + camera.GetVisibleWidth();
+        bool visible_y = active_goal.value().y >= camera.GetTileY() && active_goal.value().y < camera.GetTileY() + camera.GetVisibleHeight();
+
+        if (visible_x && visible_y) {
+            float screen_x =(active_goal.value().x - camera.GetTileX()) * tile_size;
+            float screen_y =(active_goal.value().y - camera.GetTileY()) * tile_size;
+            SDL_FRect flag_destination = {screen_x,screen_y,tile_size,tile_size};
+            
+            SDL_RenderTexture(renderer,destination_flag_texture,nullptr,&flag_destination);
         }
     }
 
