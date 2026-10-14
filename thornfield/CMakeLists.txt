@@ -18,6 +18,7 @@ add_library(thornfield_core
     src/world/Tile.cpp
     src/world/MapLoader.cpp
     src/pathfinding/BreadthFirstSearch.cpp
+    src/pathfinding/AStar.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC

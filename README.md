@@ -56,7 +56,7 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | `P` | Plant wheat |
 | `H` | Harvest |
 | `F1` | Debug Mode |
-| `Left Click` | Run BFS |
+| `Left Click` | Run A* |
 
 ### Build instructions
 

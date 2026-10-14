@@ -5,7 +5,7 @@
 
 #include "pathfinding/GridPosition.h"
 #include "pathfinding/PathfindingResult.h"
-#include "pathfinding/BreadthFirstSearch.h"
+#include "pathfinding/AStar.h"
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
@@ -263,7 +263,7 @@ void GameApp::ProcessEvents() {
 
                     active_goal = GridPosition{world_x,world_y};
                     GridPosition start = {peasant.GetGridX(),peasant.GetGridY()};
-                    pathfinding_result = RunBreadthFirstSearch(farm, start, active_goal.value());
+                    pathfinding_result = RunAStar(farm, start, active_goal.value());
                     path_step_timer = 0.0f;
                     if (pathfinding_result.found && pathfinding_result.path.size() > 1) {
                         path_step_index = 1;
@@ -447,17 +447,37 @@ void GameApp::Render() {
                         break;
                 }
             }
-            //Debug rectangle overlay
-            if(debug_overlay_enabled){
+            if (debug_overlay_enabled) {
                 SDL_SetRenderDrawColor(renderer, 170, 70, 70, 255);
-                if (farm.IsWalkable(world_x,world_y)){SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);}
+                if (farm.IsWalkable(world_x, world_y)) {
+                    SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);
+                }
+
                 SDL_RenderRect(renderer, &rect);
 
                 std::string debug_location = "(" + std::to_string(world_x) + "," + std::to_string(world_y) + ")";
-                DrawText(debug_location, rect.x + 3, rect.y + 3,debug_font);
+                DrawText(debug_location,rect.x + 3,rect.y + 3,debug_font);
             }
         }
     }
+        //Debug rectangle overlay
+        if (debug_overlay_enabled && path_step_index > 0) {
+            for (int i = 0; i < path_step_index; i++) {
+                const GridPosition& step = pathfinding_result.path[i];
+
+                bool visible_x = step.x >= camera.GetTileX() && step.x < camera.GetTileX() + camera.GetVisibleWidth();
+                bool visible_y = step.y >= camera.GetTileY() && step.y < camera.GetTileY() + camera.GetVisibleHeight();
+
+                if (!visible_x || !visible_y) {continue;}
+
+                float screen_x = (step.x - camera.GetTileX()) * tile_size;
+                float screen_y = (step.y - camera.GetTileY()) * tile_size;
+
+                SDL_FRect walked_rect = {screen_x + 12.0f,screen_y + 12.0f,tile_size - 24.0f,tile_size - 24.0f};
+                SDL_SetRenderDrawColor(renderer, 255, 60, 60, 255);
+                SDL_RenderRect(renderer, &walked_rect);
+            }
+        }
     if (debug_overlay_enabled) {
         for (const GridPosition& visited : pathfinding_result.visited) {
             bool visible_x = visited.x >= camera.GetTileX() && visited.x < camera.GetTileX() + camera.GetVisibleWidth();
@@ -470,24 +490,28 @@ void GameApp::Render() {
 
             SDL_FRect visited_rect = {screen_x + 8.0f,screen_y + 8.0f,tile_size - 16.0f,tile_size - 16.0f};
 
-            SDL_SetRenderDrawColor(renderer, 90, 150, 105, 255);
+            SDL_SetRenderDrawColor(renderer, 210, 150, 70, 255);
             SDL_RenderRect(renderer, &visited_rect);
         }
     }
 
     //Pathfinding rectangle outline
-    for (const GridPosition& step : pathfinding_result.path){
+    if (path_step_index > 0) {
+        for (size_t i = static_cast<size_t>(path_step_index);i < pathfinding_result.path.size();i++) {
+            const GridPosition& step = pathfinding_result.path[i];
 
-        bool visible_x = step.x >= camera.GetTileX() && step.x < camera.GetTileX() + camera.GetVisibleWidth();
-        bool visible_y = step.y >= camera.GetTileY() && step.y < camera.GetTileY() + camera.GetVisibleHeight();
+            bool visible_x = step.x >= camera.GetTileX() && step.x < camera.GetTileX() + camera.GetVisibleWidth();
+            bool visible_y =step.y >= camera.GetTileY() && step.y < camera.GetTileY() + camera.GetVisibleHeight();
 
-        if (!visible_x || !visible_y) {continue;}
+            if (!visible_x || !visible_y) {continue;}
 
-        float screen_x = (step.x - camera.GetTileX()) * tile_size;
-        float screen_y = (step.y - camera.GetTileY()) * tile_size;
-        SDL_FRect rect = {screen_x,screen_y,tile_size,tile_size};
-        SDL_SetRenderDrawColor(renderer, 90, 170, 220, 255);
-        SDL_RenderRect(renderer, &rect);
+            float screen_x = (step.x - camera.GetTileX()) * tile_size;
+            float screen_y = (step.y - camera.GetTileY()) * tile_size;
+
+            SDL_FRect rect = {screen_x,screen_y,tile_size,tile_size};
+            SDL_SetRenderDrawColor(renderer, 90, 170, 220, 255);
+            SDL_RenderRect(renderer, &rect);
+        }
     }
 
     //Destination flag

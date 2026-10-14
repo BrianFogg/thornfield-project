@@ -28,4 +28,5 @@ public:
     void AdvanceCrops(int days);
 
     std::optional<CropType> HarvestCrop(int x, int y);
+    int GetMovementCost(int x, int y) const;
 };

@@ -111,3 +111,15 @@ std::optional<CropType> Farm::HarvestCrop(int x, int y){
     }
     return std::nullopt;
 }
+
+int Farm::GetMovementCost(int x, int y) const {
+    const Tile& tile = GetTile(x, y);
+    switch (tile.type) {
+        case TileType::Grass:
+            return 1;
+        case TileType::Soil:
+            return 2;
+        default:
+            return 99;
+    }
+}
