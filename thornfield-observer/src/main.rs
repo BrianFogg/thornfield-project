@@ -1,4 +1,5 @@
 mod telemetry;
+mod network;
 mod app;
 
 use app::ObserverApp;

@@ -84,10 +84,20 @@ Navigate to the folder **thornfield**, inside of terminal before running below c
 | **Rust** | Core application logic and desktop tooling |
 | **egui / eframe** | Native desktop UI and dashboard rendering |
 | **Serde** | Serialization and deserialization of telemetry data |
-| **serde_json** | JSON encoding/decoding for mock data and future telemetry messages |
+| **Serde_json** | JSON encoding/decoding for mock data and future telemetry messages |
+| **Tokio** | Asynchronous networking |
 
 ### Current Screenshot
 ![Thornfield current screen](docs/images/thornfield_observer_current_screenshot.png)
+
+### Telemetry Protocol
+- **Name:** thornfield-telemetry
+- **Version:** 1
+- **Transport:** localhost TCP
+- **Encoding:** UTF-8
+- **Format:** JSON
+- **Framing:** One compact JSON message per line, ending with `\n`
+- **Message type:** snapshot
 
 ### Build instructions
 
