@@ -1,14 +1,14 @@
 use crate::telemetry::{TelemetrySnapshot};
 
 #[derive(Debug)]
-pub(super) enum TelemetryError{
+pub enum TelemetryError{
     InvalidJson,
     InvalidProtocol,
     UnsupportedVersion,
     UnsupportedMessageType
 }
 
-pub(super) fn parse_snapshot(json: &str) -> Result<TelemetrySnapshot, TelemetryError> {
+pub fn parse_snapshot(json: &str) -> Result<TelemetrySnapshot, TelemetryError> {
     match serde_json::from_str::<TelemetrySnapshot>(json) {
         Ok(snapshot) => {
             if snapshot.protocol != "thornfield-telemetry" {
