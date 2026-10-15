@@ -1,5 +1,5 @@
-use eframe::egui;
-use crate::telemetry::{WorldInfo,AgentInfo,EventInfo,Season,Direction};
+use eframe::egui::{self};
+use crate::telemetry::{AgentInfo, Direction, EventInfo, Season, WorldInfo, PathfindingInfo};
 
 pub struct ObserverApp {
     pub world: WorldInfo,
@@ -28,7 +28,17 @@ impl Default for ObserverApp {
                 grid_x: 7,
                 grid_y: 7,
                 direction: Direction::Down,
-                wheat:3
+                wheat:3,
+                controller:"human".to_string(),
+                goal:None,
+                pathfinding: PathfindingInfo{
+                    algorithm:"astar".to_string(),
+                    found: true,
+                    active: false,
+                    planned_steps: 8,
+                    remaining_steps: 0,
+                    discovered_count: 23
+                }
             },
             events: vec![
                 EventInfo{

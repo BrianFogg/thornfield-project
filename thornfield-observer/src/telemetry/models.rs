@@ -1,0 +1,71 @@
+use serde::{Serialize, Deserialize};
+
+#[derive(Debug,Serialize, Deserialize)]
+pub struct WorldInfo{
+    pub day:u32,
+    pub season:Season,
+    pub width:u32,
+    pub height:u32
+}
+
+#[derive(Debug,Serialize, Deserialize)]
+pub struct GoalInfo{
+    pub x:i32,
+    pub y:i32
+}
+
+#[derive(Debug,Serialize, Deserialize)]
+pub struct AgentInfo{
+    pub id: u32,
+    pub grid_x: i32,
+    pub grid_y: i32,
+    pub direction:Direction,
+    pub wheat: u32,
+    pub controller:String,
+    pub goal:Option<GoalInfo>,
+    pub pathfinding:PathfindingInfo
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct EventInfo{
+    pub sequence: u32,
+    pub message: String,
+}
+
+#[derive(Debug,Serialize, Deserialize)]
+pub struct PathfindingInfo {
+    pub algorithm:String,
+    pub found:bool,
+    pub active:bool,
+    pub planned_steps:u32,
+    pub remaining_steps:u32,
+    pub discovered_count:u32
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum Season{
+    Spring,
+    Summer, 
+    Autumn,
+    Winter
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum Direction{
+    Up,
+    Down, 
+    Left,
+    Right
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TelemetrySnapshot {
+    pub protocol: String,
+    pub version: u32,
+
+    #[serde(rename = "type")]
+    pub message_type: String,
+
+    pub world: WorldInfo,
+    pub agents: Vec<AgentInfo>,
+}
