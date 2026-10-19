@@ -1,5 +1,4 @@
-
-use super::receiver::{receive_snapshot, ReceiveError};
+use super::receiver::{ReceiveError, receive_snapshot};
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 
@@ -11,14 +10,16 @@ async fn connected_pair() -> (TcpStream, TcpStream) {
         .await
         .expect("Failed to bind test listener");
 
-    let address = listener.local_addr()
+    let address = listener
+        .local_addr()
         .expect("Failed to read listener address");
 
     let client = TcpStream::connect(address)
         .await
         .expect("Failed to connect client");
 
-    let (server, _) = listener.accept()
+    let (server, _) = listener
+        .accept()
         .await
         .expect("Failed to accept connection");
 
@@ -32,7 +33,8 @@ async fn receives_valid_snapshots_from_one_connection() {
     // Two complete JSON messages over the same TCP connection.
     let messages = format!("{VALID_SNAPSHOT}\n{VALID_SNAPSHOT}\n");
 
-    server.write_all(messages.as_bytes())
+    server
+        .write_all(messages.as_bytes())
         .await
         .expect("Failed to send snapshots");
 
@@ -60,7 +62,8 @@ async fn receives_valid_snapshots_from_one_connection() {
 async fn rejects_invalid_json() {
     let (client, mut server) = connected_pair().await;
 
-    server.write_all(b"{invalid json}\n")
+    server
+        .write_all(b"{invalid json}\n")
         .await
         .expect("Failed to send invalid JSON");
 
@@ -79,7 +82,8 @@ async fn rejects_incomplete_message_on_disconnect() {
     let (client, mut server) = connected_pair().await;
 
     // Valid JSON but deliberately missing the newline delimiter.
-    server.write_all(VALID_SNAPSHOT.as_bytes())
+    server
+        .write_all(VALID_SNAPSHOT.as_bytes())
         .await
         .expect("Failed to send incomplete message");
 

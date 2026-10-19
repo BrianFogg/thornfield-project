@@ -1,11 +1,11 @@
-use crate::telemetry::{TelemetrySnapshot};
+use crate::telemetry::TelemetrySnapshot;
 
 #[derive(Debug)]
-pub enum TelemetryError{
+pub enum TelemetryError {
     InvalidJson,
     InvalidProtocol,
     UnsupportedVersion,
-    UnsupportedMessageType
+    UnsupportedMessageType,
 }
 
 pub fn parse_snapshot(json: &str) -> Result<TelemetrySnapshot, TelemetryError> {
@@ -20,7 +20,7 @@ pub fn parse_snapshot(json: &str) -> Result<TelemetrySnapshot, TelemetryError> {
             } else {
                 Ok(snapshot)
             }
-        },
+        }
         Err(_) => Err(TelemetryError::InvalidJson),
     }
 }

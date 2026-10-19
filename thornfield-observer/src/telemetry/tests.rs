@@ -1,4 +1,4 @@
-use super::parser::{parse_snapshot, TelemetryError};
+use super::parser::{TelemetryError, parse_snapshot};
 
 #[test]
 fn test_parse_snapshot() {
@@ -35,21 +35,19 @@ fn test_parse_snapshot() {
     }
     "#;
 
-    let snapshot = parse_snapshot(json)
-        .expect("Failed to parse Thornfield snapshot");
+    let snapshot = parse_snapshot(json).expect("Failed to parse Thornfield snapshot");
 
     assert_eq!(snapshot.version, 1);
     assert_eq!(snapshot.protocol, "thornfield-telemetry");
-    assert_eq!(snapshot.world.day,4);
-    assert_eq!(snapshot.world.width,24);
-    assert_eq!(snapshot.agents.len(),1);
-    assert_eq!(snapshot.agents[0].pathfinding.planned_steps,8);
+    assert_eq!(snapshot.world.day, 4);
+    assert_eq!(snapshot.world.width, 24);
+    assert_eq!(snapshot.agents.len(), 1);
+    assert_eq!(snapshot.agents[0].pathfinding.planned_steps, 8);
 }
 
 #[test]
 fn test_invalid_snapshot() {
-    let json = 
-    r#"{
+    let json = r#"{
         sdfhrsrysywerywrywyweryerysdfhsrh
     }"#;
 

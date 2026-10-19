@@ -1,61 +1,61 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug,Serialize, Deserialize)]
-pub struct WorldInfo{
-    pub day:u32,
-    pub season:Season,
-    pub width:u32,
-    pub height:u32
+#[derive(Debug, Serialize, Deserialize)]
+pub struct WorldInfo {
+    pub day: u32,
+    pub season: Season,
+    pub width: u32,
+    pub height: u32,
 }
 
-#[derive(Debug,Serialize, Deserialize)]
-pub struct GoalInfo{
-    pub x:i32,
-    pub y:i32
+#[derive(Debug, Serialize, Deserialize)]
+pub struct GoalInfo {
+    pub x: i32,
+    pub y: i32,
 }
 
-#[derive(Debug,Serialize, Deserialize)]
-pub struct AgentInfo{
+#[derive(Debug, Serialize, Deserialize)]
+pub struct AgentInfo {
     pub id: u32,
     pub grid_x: i32,
     pub grid_y: i32,
-    pub direction:Direction,
+    pub direction: Direction,
     pub wheat: u32,
-    pub controller:String,
-    pub goal:Option<GoalInfo>,
-    pub pathfinding:PathfindingInfo
+    pub controller: String,
+    pub goal: Option<GoalInfo>,
+    pub pathfinding: PathfindingInfo,
 }
 
 #[derive(Serialize, Deserialize)]
-pub struct EventInfo{
+pub struct EventInfo {
     pub sequence: u32,
     pub message: String,
 }
 
-#[derive(Debug,Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct PathfindingInfo {
-    pub algorithm:String,
-    pub found:bool,
-    pub active:bool,
-    pub planned_steps:u32,
-    pub remaining_steps:u32,
-    pub discovered_count:u32
+    pub algorithm: String,
+    pub found: bool,
+    pub active: bool,
+    pub planned_steps: u32,
+    pub remaining_steps: u32,
+    pub discovered_count: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub enum Season{
+pub enum Season {
     Spring,
-    Summer, 
+    Summer,
     Autumn,
-    Winter
+    Winter,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub enum Direction{
+pub enum Direction {
     Up,
-    Down, 
+    Down,
     Left,
-    Right
+    Right,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

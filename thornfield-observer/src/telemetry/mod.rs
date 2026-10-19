@@ -4,5 +4,7 @@ mod tests;
 pub mod models;
 pub mod parser;
 
-pub use models::{AgentInfo, Direction, EventInfo, Season, WorldInfo, PathfindingInfo,TelemetrySnapshot};
-pub use parser::{parse_snapshot,TelemetryError};
+pub use models::{
+    AgentInfo, Direction, EventInfo, PathfindingInfo, Season, TelemetrySnapshot, WorldInfo,
+};
+pub use parser::{TelemetryError, parse_snapshot};

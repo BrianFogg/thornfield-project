@@ -1,6 +1,6 @@
-mod telemetry;
-mod network;
 mod app;
+mod network;
+mod telemetry;
 
 use app::ObserverApp;
 use eframe::NativeOptions;
