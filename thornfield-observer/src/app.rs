@@ -1,11 +1,16 @@
 use eframe::egui::{self};
-use crate::telemetry::{AgentInfo, Direction, EventInfo, Season, WorldInfo, PathfindingInfo};
+use crate::telemetry::{AgentInfo, Direction, EventInfo,TelemetrySnapshot, Season, WorldInfo, PathfindingInfo};
+use std::sync::mpsc::{self, Receiver};
+use tokio::runtime::Runtime;
+use tokio::net::TcpListener;
 
 pub struct ObserverApp {
     pub world: WorldInfo,
     pub agent: AgentInfo,
     pub events: Vec<EventInfo>,
     pub connection_status: ConnectionStatus,
+    pub snapshot_rx: Receiver<TelemetrySnapshot>,
+    pub _runtime: Runtime,
 }
 
 #[derive(Debug)]
@@ -16,6 +21,36 @@ pub enum ConnectionStatus {
 
 impl Default for ObserverApp {
     fn default() -> Self {
+        let (snapshot_tx, snapshot_rx) = mpsc::channel::<TelemetrySnapshot>();
+        let _runtime = Runtime::new().expect("Failed to create Tokio runtime");
+
+        _runtime.spawn(async move {
+            println!("Thornfield telemetry task started");
+            let _sender = snapshot_tx;
+
+            let listener = match TcpListener::bind("127.0.0.1:7878").await {
+                Ok(listener) => {
+                    println!("Observer is listening on port 7878");
+                    listener
+                },
+                Err(error) => {
+                    eprintln!("Failed to start telemetry listener: {error}");
+                    return;
+                }
+            };
+
+            let (_stream, _address) = match listener.accept().await {
+                Ok((stream, address)) => {
+                    println!("Telemetry client connected: {address}");
+                    (stream, address)
+                },
+                Err(error) => {
+                    eprintln!("Failed to accept telemetry connection: {error}");
+                    return;
+                }
+            };
+
+        });
         Self {
             world: WorldInfo {
                 day: 4,
@@ -55,6 +90,8 @@ impl Default for ObserverApp {
                 }
             ],
             connection_status:ConnectionStatus::Disconnected,
+            snapshot_rx,
+            _runtime,
         }
     }
 }
