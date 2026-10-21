@@ -19,6 +19,7 @@ private:
 
 public:
     TelemetryPublisher() = default;
+    ~TelemetryPublisher();
 
     void Start();
     void Stop();

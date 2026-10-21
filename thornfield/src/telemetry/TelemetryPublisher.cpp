@@ -2,6 +2,10 @@
 #include <thread>
 #include <utility>
 
+TelemetryPublisher::~TelemetryPublisher(){
+    Stop();
+}
+
 void TelemetryPublisher::Start(){
     if (running){return;}
 
@@ -21,7 +25,11 @@ void TelemetryPublisher::Stop(){
 }
 
 void TelemetryPublisher::Publish(const TelemetrySnapshot& snapshot){
-
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        latest_snapshot = snapshot;
+    }
+    awake_worker.notify_one();
 }
 
 void TelemetryPublisher::WorkerLoop() {
