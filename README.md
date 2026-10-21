@@ -22,6 +22,7 @@ Another major reason for building Thornfield is to use it as a visual simulation
 | **SDL3** | Windowing, input, and rendering |
 | **SDL3_ttf** | Text and font rendering |
 | **SDL3_image** | PNG/image loading |
+| **nlohmann-json** | JSON Parser|
 | **CMake** | Build configuration |
 | **vcpkg (manifest mode)** | Dependency management |
 

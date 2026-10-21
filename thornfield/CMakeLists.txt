@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_ttf CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(thornfield_core
     src/world/Farm.cpp
@@ -25,6 +26,19 @@ target_include_directories(thornfield_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+add_library(thornfield_telemetry
+    src/telemetry/TelemetrySerializer.cpp
+    TelemetryPublisher.cpp
+)
+
+target_include_directories(thornfield_telemetry PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(thornfield_telemetry PRIVATE
+    nlohmann_json::nlohmann_json
+)
+
 add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
@@ -37,6 +51,7 @@ target_include_directories(thornfield PRIVATE
 
 target_link_libraries(thornfield PRIVATE
     thornfield_core
+    thornfield_telemetry
     SDL3::SDL3
     SDL3_ttf::SDL3_ttf
     SDL3_image::SDL3_image
