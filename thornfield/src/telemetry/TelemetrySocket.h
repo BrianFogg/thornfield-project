@@ -15,5 +15,5 @@ class TelemetrySocket {
 
         bool Connect(const char* host, int port);
         void Disconnect();
-        bool IsConnected() const;
+        bool IsConnected() const {return connected;};
 };
