@@ -29,7 +29,14 @@ target_include_directories(thornfield_core PUBLIC
 add_library(thornfield_telemetry
     src/telemetry/TelemetrySerializer.cpp
     src/telemetry/TelemetryPublisher.cpp
+    src/telemetry/TelemetrySocket.cpp
 )
+
+if(WIN32)
+    target_link_libraries(thornfield_telemetry PRIVATE
+        ws2_32
+    )
+endif()
 
 target_include_directories(thornfield_telemetry PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
