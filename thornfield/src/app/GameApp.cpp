@@ -339,14 +339,6 @@ void GameApp::Update(float delta_time) {
         farm.AdvanceCrops(days_advanced);
     }
 
-    //Telemetry
-    telemetry_timer+=delta_time;
-    if (telemetry_timer > telemetry_interval){
-        TelemetrySnapshot snapshot = BuildTelemetrySnapshot();
-        telemetry_publisher.Publish(snapshot);
-        telemetry_timer = 0.0f;
-    }
-
     //Path walking
     if (path_step_index > 0 && static_cast<size_t>(path_step_index) < pathfinding_result.path.size()){
 
@@ -401,6 +393,14 @@ void GameApp::Update(float delta_time) {
                 peasant_walk_animation_active = false;
             }
         }
+    }
+
+    //Telemetry
+    telemetry_timer+=delta_time;
+    if (telemetry_timer >= telemetry_interval){
+        TelemetrySnapshot snapshot = BuildTelemetrySnapshot();
+        telemetry_publisher.Publish(snapshot);
+        telemetry_timer = 0.0f;
     }
 }
 
