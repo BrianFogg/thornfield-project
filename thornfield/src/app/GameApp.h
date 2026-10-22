@@ -14,6 +14,8 @@
 #include "pathfinding/GridPosition.h"
 #include "pathfinding/PathfindingResult.h"
 
+#include "telemetry/TelemetryPublisher.h"
+
 class GameApp {
 private:
     int window_width;
@@ -60,10 +62,14 @@ private:
     int season_offset_x = 180;
     int panel_padding = 20;
 
+    float telemetry_timer = 0.0f;
+    float telemetry_interval = 0.25f;
+
     Farm farm;
     Peasant peasant;
     GameTime game_time;
     Camera camera;
+    TelemetryPublisher telemetry_publisher;
 
     bool debug_overlay_enabled = false;
     PathfindingResult pathfinding_result;
@@ -76,6 +82,7 @@ private:
     void DrawText(const std::string& text, float x, float y, TTF_Font* text_font);
     void DrawPanel(float x, float y, float width, float height);
     SDL_Texture* LoadTexture(const char* path);
+    TelemetrySnapshot BuildTelemetrySnapshot() const;
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

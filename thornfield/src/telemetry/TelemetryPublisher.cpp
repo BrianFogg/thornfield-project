@@ -1,6 +1,8 @@
 #include "TelemetryPublisher.h"
+#include "TelemetrySerializer.h"
 #include <thread>
 #include <utility>
+#include <string>
 
 TelemetryPublisher::~TelemetryPublisher(){
     Stop();
@@ -47,6 +49,15 @@ void TelemetryPublisher::WorkerLoop() {
         TelemetrySnapshot current_snapshot = std::move(*latest_snapshot);
         latest_snapshot.reset();
         lock.unlock();
-        
+
+        if (!socket.IsConnected()){
+            if(!socket.Connect("127.0.0.1", 7878)){
+                continue;
+            }
+        }
+
+        std::string message = SerializeTelemetrySnapshot(current_snapshot);
+        message+="\n";
+        socket.Send(message);
     }
 }

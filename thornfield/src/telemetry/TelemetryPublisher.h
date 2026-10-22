@@ -1,5 +1,6 @@
 #pragma once
 #include "TelemetrySnapshot.h"
+#include "TelemetrySocket.h"
 
 #include <thread>
 #include <mutex>
@@ -14,6 +15,7 @@ private:
     std::atomic<bool> running{false};
     std::condition_variable awake_worker;
     std::optional<TelemetrySnapshot> latest_snapshot;
+    TelemetrySocket socket;
 
     void WorkerLoop();
 

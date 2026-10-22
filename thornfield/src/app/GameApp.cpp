@@ -9,9 +9,13 @@
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
+        telemetry_publisher.Start();
 }
 
 GameApp::~GameApp() {
+
+    telemetry_publisher.Stop();
+
     if (destination_flag_texture){
         SDL_DestroyTexture(destination_flag_texture);
         destination_flag_texture = nullptr;
@@ -333,6 +337,14 @@ void GameApp::Update(float delta_time) {
 
     if (days_advanced > 0) {
         farm.AdvanceCrops(days_advanced);
+    }
+
+    //Telemetry
+    telemetry_timer+=delta_time;
+    if (telemetry_timer > telemetry_interval){
+        TelemetrySnapshot snapshot = BuildTelemetrySnapshot();
+        telemetry_publisher.Publish(snapshot);
+        telemetry_timer = 0.0f;
     }
 
     //Path walking
@@ -691,4 +703,83 @@ SDL_Texture* GameApp::LoadTexture(const char* path){
         return nullptr;
     }
     return texture;
+}
+
+TelemetrySnapshot GameApp::BuildTelemetrySnapshot() const {
+    TelemetrySnapshot snapshot;
+
+    // Protocol
+    snapshot.protocol = "thornfield-telemetry";
+    snapshot.version = 1;
+    snapshot.type = "snapshot";
+
+    // World
+    snapshot.world.width = farm.GetWidth();
+    snapshot.world.height = farm.GetHeight();
+    snapshot.world.day = game_time.GetDay();
+    snapshot.world.season = SeasonToString(game_time.GetSeason());
+
+    // Agent
+    TelemetryAgent agent;
+
+    agent.id = 1;
+    agent.grid_x = peasant.GetGridX();
+    agent.grid_y = peasant.GetGridY();
+    agent.wheat = peasant.GetWheatCount();
+    agent.controller = "human";
+
+    // Direction
+    switch (peasant.GetDirection()) {
+        case Direction::Up:
+            agent.direction = "Up";
+            break;
+
+        case Direction::Down:
+            agent.direction = "Down";
+            break;
+
+        case Direction::Left:
+            agent.direction = "Left";
+            break;
+
+        case Direction::Right:
+            agent.direction = "Right";
+            break;
+    }
+
+    // Goal
+    if (active_goal.has_value()) {
+        agent.goal = TelemetryGoal{
+            active_goal->x,
+            active_goal->y
+        };
+    } else {
+        agent.goal = std::nullopt;
+    }
+
+    // Pathfinding
+    agent.pathfinding.algorithm = "astar";
+    agent.pathfinding.found = pathfinding_result.found;
+    agent.pathfinding.active = path_step_index > 0;
+
+    if (!pathfinding_result.path.empty()) {
+        agent.pathfinding.planned_steps =
+            static_cast<int>(pathfinding_result.path.size()) - 1;
+    } else {
+        agent.pathfinding.planned_steps = 0;
+    }
+
+    if (path_step_index > 0) {
+        agent.pathfinding.remaining_steps =
+            static_cast<int>(pathfinding_result.path.size()) - path_step_index;
+    } else {
+        agent.pathfinding.remaining_steps = 0;
+    }
+
+    agent.pathfinding.discovered_count =
+        static_cast<int>(pathfinding_result.visited.size());
+
+    snapshot.agents.push_back(agent);
+
+    return snapshot;
 }

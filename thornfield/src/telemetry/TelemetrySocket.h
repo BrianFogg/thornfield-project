@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 class TelemetrySocket {
     private:
@@ -15,5 +16,6 @@ class TelemetrySocket {
 
         bool Connect(const char* host, int port);
         void Disconnect();
-        bool IsConnected() const {return connected;};
+        bool IsConnected() const {return connected;}
+        bool Send(const std::string& message);
 };
