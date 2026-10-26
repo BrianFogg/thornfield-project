@@ -7,6 +7,8 @@
 #include "pathfinding/PathfindingResult.h"
 #include "pathfinding/AStar.h"
 
+#include "simulation/ApplyAgentAction.h"
+
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
         telemetry_publisher.Start();
@@ -283,50 +285,65 @@ void GameApp::ProcessEvents() {
 
         if (!event.key.repeat){
             switch (event.key.scancode){
-                case(SDL_SCANCODE_LEFT):
+                case(SDL_SCANCODE_LEFT): {
                     path_step_index = 0;
                     path_step_timer = 0.0f;
                     pathfinding_result = PathfindingResult{};
                     active_goal.reset();
 
-                    peasant.TryMove(-1, 0, farm);
+                    AgentAction action = {AgentActionType::Move,-1,0};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_RIGHT):
+                }
+                case(SDL_SCANCODE_RIGHT): {
                     path_step_index = 0;
                     path_step_timer = 0.0f;
                     pathfinding_result = PathfindingResult{};
                     active_goal.reset();
 
-                    peasant.TryMove( 1, 0, farm);
+                    AgentAction action = {AgentActionType::Move,1,0};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_UP):
+                }
+                case(SDL_SCANCODE_UP): {
                     path_step_index = 0;
                     path_step_timer = 0.0f;
                     pathfinding_result = PathfindingResult{};
                     active_goal.reset();
 
-                    peasant.TryMove( 0,-1, farm);
+                    AgentAction action = {AgentActionType::Move,0,-1};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_DOWN):
+                }
+                case(SDL_SCANCODE_DOWN): {
                     path_step_index = 0;
                     path_step_timer = 0.0f;
                     pathfinding_result = PathfindingResult{};
                     active_goal.reset();
-                    
-                    peasant.TryMove( 0, 1, farm);
+
+                    AgentAction action = {AgentActionType::Move,0,1};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_T):
-                    peasant.TillCurrentTile(farm);
+                }
+                case(SDL_SCANCODE_T): {
+                    AgentAction action = {AgentActionType::Till,0,0};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_P):
-                    peasant.PlantCurrentTile(farm,CropType::Wheat);
+                }
+                case(SDL_SCANCODE_P): {
+                    AgentAction action = {AgentActionType::Plant,0,0,CropType::Wheat};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_H):
-                    peasant.HarvestCurrentTile(farm);
+                }
+                case(SDL_SCANCODE_H): {
+                    AgentAction action = {AgentActionType::Harvest,0,0};
+                    ApplyAgentAction(peasant,farm,action);
                     break;
-                case(SDL_SCANCODE_F1):
+                }
+                case(SDL_SCANCODE_F1): {
                     debug_overlay_enabled = !debug_overlay_enabled;
                     break;
+                }
             }
         }
     }
@@ -349,15 +366,20 @@ void GameApp::Update(float delta_time) {
             int dx = next_tile.x - peasant.GetGridX();
             int dy = next_tile.y - peasant.GetGridY();
 
-            peasant.TryMove(dx,dy,farm);
+            AgentAction action = {AgentActionType::Move,dx,dy};
+            bool moved = ApplyAgentAction(peasant,farm,action);
 
-            path_step_index+=1;
-            path_step_timer = 0.0f;
+            if (moved) {
+                path_step_index += 1;
 
-            if (static_cast<size_t>(path_step_index) >= pathfinding_result.path.size()) {
+                if (static_cast<size_t>(path_step_index) >= pathfinding_result.path.size()) {
+                    path_step_index = 0;
+                }
+            } else {
                 path_step_index = 0;
-                path_step_timer = 0.0f;
             }
+
+            path_step_timer = 0.0f;
         }
     }
 
