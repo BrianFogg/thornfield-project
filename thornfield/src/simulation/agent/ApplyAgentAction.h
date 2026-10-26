@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Peasant.h"
+#include "../Peasant.h"
 #include "AgentAction.h"
 
 class Farm;

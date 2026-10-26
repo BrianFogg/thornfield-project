@@ -7,7 +7,7 @@
 #include "pathfinding/PathfindingResult.h"
 #include "pathfinding/AStar.h"
 
-#include "simulation/ApplyAgentAction.h"
+#include "simulation/agent/ApplyAgentAction.h"
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {

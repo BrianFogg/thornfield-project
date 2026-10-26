@@ -20,7 +20,7 @@ add_library(thornfield_core
     src/world/MapLoader.cpp
     src/pathfinding/BreadthFirstSearch.cpp
     src/pathfinding/AStar.cpp
-    src/simulation/ApplyAgentAction.cpp
+    src/simulation/agent/ApplyAgentAction.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
