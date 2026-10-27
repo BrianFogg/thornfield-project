@@ -12,6 +12,28 @@ Thornfield is a personal learning project designed to combine several areas I wa
 
 Another major reason for building Thornfield is to use it as a visual simulation environment for developing and experimenting with AI agents.
 
+## Helper Scripts
+
+Thornfield includes helper scripts for Windows and macOS so the C++ simulation, Rust Observer, and Python AI components can be configured, built, and launched consistently.
+
+| Task | Windows | macOS |
+|---|---|---|
+| Configure CMake | `.\scripts\windows\configure-debug.ps1` | `./scripts/mac/configure-debug.sh` |
+| Build C++ Debug | `.\scripts\windows\build-debug.ps1` | `./scripts/mac/build-debug.sh` |
+| Run Thornfield game/simulator | `.\scripts\windows\run-game.ps1` | `./scripts/mac/run-game.sh` |
+| Run Rust Observer | `.\scripts\windows\run-observer.ps1` | `./scripts/mac/run-observer.sh` |
+| Run Python AI | `.\scripts\windows\run-ai.ps1` | `./scripts/mac/run-ai.sh` |
+| Run full stack | `.\scripts\windows\run-all.ps1` | `./scripts/mac/run-all.sh` |
+
+### Direct CMake Commands
+
+| Task | Windows | macOS |
+|---|---|---|
+| Configure | `cmake --preset windows-debug` | `cmake --preset mac-debug` |
+| Build | `cmake --build --preset windows-debug` | `cmake --build --preset mac-debug` |
+
+
+
 ## Thornfield Simulation
 
 ### Tech stack
@@ -60,22 +82,6 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | `F1` | Debug Mode |
 | `Left Click` | Run A* |
 
-### Build instructions
-
-Navigate to the folder **thornfield**, inside of terminal before running below commands.
-
-#### Windows
-
-1. Configure: `cmake --preset windows-debug`
-2. Build: `cmake --build --preset windows-debug`
-3. Run: `.\build\windows\Debug\thornfield.exe`
-
-#### macOS
-
-1. Configure: `cmake --preset mac-debug`
-2. Build: `cmake --build --preset mac-debug`
-3. Run: `./build/mac/thornfield`
-
 
 ## Thornfield Observer
 
@@ -101,14 +107,6 @@ Navigate to the folder **thornfield**, inside of terminal before running below c
 - **Framing:** One compact JSON message per line, ending with `\n`
 - **Message type:** snapshot
 
-### Build instructions
-
-Navigate to the folder **thornfield-observer**, inside of terminal before running below commands.
-
-#### Windows / macOS
-
-1. `Cargo Build`
-2. `Cargo Run`
 
 ## Thornfield AI
 
@@ -116,4 +114,8 @@ Navigate to the folder **thornfield-observer**, inside of terminal before runnin
 | Technology | Purpose |
 |---|---|
 | **Python** | Core AI Logic|
-- Python
+
+
+### Current Screenshot
+![Thornfield AI current screen](docs/images/thornfield_ai_current_screenshot.png)
+

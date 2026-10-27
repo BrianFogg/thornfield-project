@@ -24,6 +24,7 @@ add_library(thornfield_core
     src/simulation/agent/ApplyAgentAction.cpp
     src/simulation/agent/BuildAgentObservation.cpp
     src/simulation/environment/Environment.cpp
+    src/simulation/environment/EnvironmentFactory.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
@@ -66,4 +67,19 @@ target_link_libraries(thornfield PRIVATE
     SDL3::SDL3
     SDL3_ttf::SDL3_ttf
     SDL3_image::SDL3_image
+)
+
+# Python Binding
+pybind11_add_module(
+    thornfield_cpp
+    src/python/ThornfieldBindings.cpp
+)
+
+target_link_libraries(
+    thornfield_cpp
+    PRIVATE thornfield_core
+)
+
+set_target_properties(thornfield_core PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
 )
