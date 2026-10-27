@@ -9,6 +9,7 @@ find_package(SDL3 CONFIG REQUIRED)
 find_package(SDL3_ttf CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(pybind11 CONFIG REQUIRED)
 
 add_library(thornfield_core
     src/world/Farm.cpp
@@ -22,6 +23,7 @@ add_library(thornfield_core
     src/pathfinding/AStar.cpp
     src/simulation/agent/ApplyAgentAction.cpp
     src/simulation/agent/BuildAgentObservation.cpp
+    src/simulation/environment/Environment.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
