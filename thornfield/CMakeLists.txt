@@ -21,6 +21,7 @@ add_library(thornfield_core
     src/pathfinding/BreadthFirstSearch.cpp
     src/pathfinding/AStar.cpp
     src/simulation/agent/ApplyAgentAction.cpp
+    src/simulation/agent/BuildAgentObservation.cpp
 )
 
 target_include_directories(thornfield_core PUBLIC
