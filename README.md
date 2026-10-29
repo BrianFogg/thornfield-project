@@ -102,6 +102,7 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 - **Name:** thornfield-telemetry
 - **Version:** 1
 - **Transport:** localhost TCP
+- **Port:** 7878
 - **Encoding:** UTF-8
 - **Format:** JSON
 - **Framing:** One compact JSON message per line, ending with `\n`
@@ -119,3 +120,15 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 ### Current Screenshot
 ![Thornfield AI current screen](docs/images/thornfield_ai_current_screenshot.png)
 
+## Telemetry Controller
+
+| Setting | Value |
+|---|---|
+| Transport | TCP |
+| Address | `127.0.0.1` |
+| Port | `7879` |
+| Encoding | UTF-8 |
+| Format | JSON |
+| Framing | NDJSON |
+| Server | Thornfield C++ simulator |
+| Client | Python AI or other external controller |
