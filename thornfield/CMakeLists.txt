@@ -31,6 +31,7 @@ target_include_directories(thornfield_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+#thornfield telemetry
 add_library(thornfield_telemetry
     src/telemetry/TelemetrySerializer.cpp
     src/telemetry/TelemetryPublisher.cpp
@@ -51,6 +52,26 @@ target_link_libraries(thornfield_telemetry PRIVATE
     nlohmann_json::nlohmann_json
 )
 
+#Agent Controller
+add_library(thornfield_control
+    src/control/ControlSerializer.cpp
+    src/control/ControlServer.cpp
+)
+
+if(WIN32)
+    target_link_libraries(thornfield_control PRIVATE
+        ws2_32
+    )
+endif()
+
+target_include_directories(thornfield_control PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(thornfield_control PRIVATE
+    nlohmann_json::nlohmann_json
+)
+
 add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
@@ -64,6 +85,7 @@ target_include_directories(thornfield PRIVATE
 target_link_libraries(thornfield PRIVATE
     thornfield_core
     thornfield_telemetry
+    thornfield_control
     SDL3::SDL3
     SDL3_ttf::SDL3_ttf
     SDL3_image::SDL3_image
