@@ -15,6 +15,7 @@
 #include "pathfinding/PathfindingResult.h"
 
 #include "telemetry/TelemetryPublisher.h"
+#include "control/ControlServer.h"
 
 class GameApp {
 private:
@@ -79,10 +80,14 @@ private:
     float path_step_timer = 0.0f;
     float path_step_interval = 0.20f;
 
+    ControlServer control_server;
+
     void DrawText(const std::string& text, float x, float y, TTF_Font* text_font);
     void DrawPanel(float x, float y, float width, float height);
     SDL_Texture* LoadTexture(const char* path);
     TelemetrySnapshot BuildTelemetrySnapshot() const;
+
+    void ProcessControlRequests();
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

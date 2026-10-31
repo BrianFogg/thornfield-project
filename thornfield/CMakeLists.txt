@@ -56,6 +56,7 @@ target_link_libraries(thornfield_telemetry PRIVATE
 add_library(thornfield_control
     src/control/ControlSerializer.cpp
     src/control/ControlServer.cpp
+    src/control/ControlSocket.cpp
 )
 
 if(WIN32)

@@ -1,10 +1,10 @@
 # Thornfield
 
-**Thornfield** is a fantasy farming simulation this project starts as a small tile-based farm where a peasant can move around the world, till soil, plant crops, watch crops grow through multiple stages, harvest them, and manage inventory as days and seasons pass.
+**Thornfield** is a fantasy farming simulation. This project starts as a small tile-based farm where a peasant can move around the world, till soil, plant crops, watch crops grow through multiple stages, harvest them, and manage inventory as days and seasons pass.
 
-In the future, I would like to expand thornfield into a larger configurable world with multiple AI-controlled peasants, pathfinding, economic systems, markets, and reinforcement-learning agents that can learn how to farm, sell resources, and develop strategies for maximizing profit over time.
+In the future, I would like to expand Thornfield into a larger configurable world with multiple AI-controlled peasants, pathfinding, economic systems, markets, and reinforcement-learning agents that can learn how to farm, sell resources, and develop strategies for maximizing profit over time.
 
-**Built by me, with an AI LLM used as a mentor for code review, asset and test case creation, planning discussions and occasional code examples and debugging not as a substitute for my own design decisions, implementations, and understanding of the code.**
+**Built by me, with an AI LLM used as a mentor for code review, asset and test case creation, planning discussions, occasional code examples, and debugging—not as a substitute for my own design decisions, implementations, and understanding of the code.**
 
 ## Why I’m Building Thornfield
 
@@ -32,8 +32,6 @@ Thornfield includes helper scripts for Windows and macOS so the C++ simulation, 
 | Configure | `cmake --preset windows-debug` | `cmake --preset mac-debug` |
 | Build | `cmake --build --preset windows-debug` | `cmake --build --preset mac-debug` |
 
-
-
 ## Thornfield Simulation
 
 ### Tech stack
@@ -44,18 +42,21 @@ Thornfield includes helper scripts for Windows and macOS so the C++ simulation, 
 | **SDL3** | Windowing, input, and rendering |
 | **SDL3_ttf** | Text and font rendering |
 | **SDL3_image** | PNG/image loading |
-| **nlohmann-json** | JSON Parser|
-| **pybind11** | Python binder header|
+| **nlohmann-json** | JSON serialization and parsing |
+| **pybind11** | Python bindings for the C++ simulation |
 | **CMake** | Build configuration |
 | **vcpkg (manifest mode)** | Dependency management |
 
-The project is split into two layers:
+The C++ project is split into several components:
 
 - `thornfield_core` — simulation/world code with no SDL dependency.
 - `thornfield` — the SDL application that displays and interacts with the simulation.
-
+- `thornfield_telemetry` — publishes simulation telemetry to external tools.
+- `thornfield_control` — receives external agent actions and control requests.
+- `thornfield_cpp` — pybind11 module that exposes the headless C++ environment to Python.
 
 ### Current Screenshot
+
 ![Thornfield current screen](docs/images/thornfield_simulation_current_screenshot.png)
 
 ## Map Configuration
@@ -82,7 +83,6 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | `F1` | Debug Mode |
 | `Left Click` | Run A* |
 
-
 ## Thornfield Observer
 
 ### Tech stack
@@ -92,13 +92,15 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | **Rust** | Core application logic and desktop tooling |
 | **egui / eframe** | Native desktop UI and dashboard rendering |
 | **Serde** | Serialization and deserialization of telemetry data |
-| **Serde_json** | JSON encoding/decoding for mock data and future telemetry messages |
+| **Serde_json** | JSON encoding/decoding for telemetry messages |
 | **Tokio** | Asynchronous networking |
 
 ### Current Screenshot
+
 ![Thornfield current screen](docs/images/thornfield_observer_current_screenshot.png)
 
 ### Telemetry Protocol
+
 - **Name:** thornfield-telemetry
 - **Version:** 1
 - **Transport:** localhost TCP
@@ -108,22 +110,32 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 - **Framing:** One compact JSON message per line, ending with `\n`
 - **Message type:** snapshot
 
-
 ## Thornfield AI
 
 ### Tech stack
+
 | Technology | Purpose |
 |---|---|
-| **Python** | Core AI Logic|
+| **Python** | Core AI logic, training loops, rewards, and agents |
+| **pybind11** | Direct access to the headless C++ simulation |
+| **TCP / JSON** | External control of the visible C++ simulator |
 
+The Python AI can currently run in two modes:
+
+- **Headless** — Python communicates directly with the C++ environment through `thornfield_cpp` for faster training.
+- **Visible** — Python communicates with the running Thornfield simulator through the control protocol so agent actions can be watched in real time.
+
+The current AI implementation includes a simple bandit agent used to experiment with action selection, rewards, and communication between Python and the C++ simulation.
 
 ### Current Screenshot
+
 ![Thornfield AI current screen](docs/images/thornfield_ai_current_screenshot.png)
 
-## Telemetry Controller
+## Control Protocol
 
 | Setting | Value |
 |---|---|
+| Version | `1` |
 | Transport | TCP |
 | Address | `127.0.0.1` |
 | Port | `7879` |
@@ -132,3 +144,11 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | Framing | NDJSON |
 | Server | Thornfield C++ simulator |
 | Client | Python AI or other external controller |
+
+The control protocol is separate from the telemetry protocol. Telemetry uses port `7878` for observing the simulation, while control uses port `7879` for sending requests and agent actions to the visible simulator.
+
+Current control request types include:
+
+- `observe` — requests the current agent observation.
+- `step` — applies an agent action and returns the result.
+- `reset` — reserved for resetting the simulation state.

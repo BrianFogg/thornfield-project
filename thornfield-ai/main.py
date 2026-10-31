@@ -1,32 +1,108 @@
 import os
+import time
 from pathlib import Path
+
 import thornfield_cpp
+
 from actions.movement import move_peasant
 from agents.bandit_agent import BanditAgent
+from control.client import ControlClient
 from training.rewards import determine_reward
 
-repo_root = Path(os.environ["THORNFIELD_ROOT"])
-map_path = repo_root / "thornfield" / "data" / "maps" / "thornfield_farm.map"
 
-env = thornfield_cpp.create_environment_from_map(
-    str(map_path),
-    1
-)
-obs = env.reset()
+RUN_MODE = "visible"
+AGENT_TYPE = "bandit"
 
-print("Agent start:", obs.agent.grid_x, obs.agent.grid_y)
+STEPS = 100
+VISIBLE_STEP_DELAY = 0.35
+OBSERVATION_RADIUS = 1
 
 
-#Training Loop
-agent = BanditAgent()
-for _ in range(100):
-    choice = agent.choose_action()
-    action = move_peasant(choice)
-    result = env.step(action)
-    reward = determine_reward(result.action_succeeded)
-    agent.update(choice, reward)
+def create_agent(agent_type):
+    if agent_type == "bandit":
+        return BanditAgent()
+
+    raise ValueError(f"Unknown agent type: {agent_type}")
 
 
-print("Agent Position:", result.observation.agent.grid_x, result.observation.agent.grid_y)
-print("Action Counts:", agent.action_counts)
-print("Action Values:", agent.action_values)
+def run_headless(agent):
+    repo_root = Path(os.environ["THORNFIELD_ROOT"])
+    map_path = (repo_root/ "thornfield"/ "data"/ "maps"/ "thornfield_farm.map")
+    env = thornfield_cpp.create_environment_from_map(str(map_path),OBSERVATION_RADIUS)
+
+    observation = env.reset()
+
+    print("Agent start:",observation.agent.grid_x,observation.agent.grid_y)
+
+    for step_number in range(STEPS):
+        choice = agent.choose_action()
+
+        action = move_peasant(choice)
+        result = env.step(action)
+
+        reward = determine_reward(result.action_succeeded)
+        agent.update(choice,reward)
+
+        observation = result.observation
+
+        print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation.agent.grid_x,observation.agent.grid_y)
+
+    return observation
+
+
+def run_visible(agent):
+    with ControlClient() as client:
+        response = client.observe()
+        observation = response["observation"]
+
+        print("Agent start:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
+
+        for step_number in range(STEPS):
+            choice = agent.choose_action()
+
+            response = client.move(choice)
+
+            if response["type"] == "error":
+                print("Control error:",response["error_message"])
+                break
+
+            action_succeeded = response["action_succeeded"]
+            reward = determine_reward(action_succeeded)
+            agent.update(choice,reward)
+
+            observation = response["observation"]
+
+            print(f"Step {step_number + 1}:",choice,"| success:",action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
+            time.sleep(VISIBLE_STEP_DELAY)
+
+        return observation
+
+
+def print_agent_results(agent):
+    if hasattr(agent, "action_counts"):
+        print("Action Counts:",agent.action_counts)
+
+    if hasattr(agent, "action_values"):
+        print("Action Values:",agent.action_values )
+
+
+def main():
+    print("Run mode:", RUN_MODE)
+    print("Agent:", AGENT_TYPE)
+
+    agent = create_agent(AGENT_TYPE)
+
+    if RUN_MODE == "headless":
+        run_headless(agent)
+
+    elif RUN_MODE == "visible":
+        run_visible(agent)
+
+    else:
+        raise ValueError(f"Unknown run mode: {RUN_MODE}")
+
+    print_agent_results(agent)
+
+
+if __name__ == "__main__":
+    main()

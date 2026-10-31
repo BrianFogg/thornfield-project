@@ -5,7 +5,7 @@
 
 class TelemetrySocket {
     private:
-    static constexpr std::uintptr_t invalid_handle = static_cast<std::uintptr_t>(-1);
+        static constexpr std::uintptr_t invalid_handle = static_cast<std::uintptr_t>(-1);
         std::uintptr_t native_handle = invalid_handle;
         bool connected = false;
         bool socket_system_ready = false;

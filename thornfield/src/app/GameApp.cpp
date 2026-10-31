@@ -8,6 +8,7 @@
 #include "pathfinding/AStar.h"
 
 #include "simulation/agent/ApplyAgentAction.h"
+#include "simulation/agent/BuildAgentObservation.h"
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
@@ -17,6 +18,7 @@ GameApp::GameApp(int window_width, int window_height)
 GameApp::~GameApp() {
 
     telemetry_publisher.Stop();
+    control_server.Stop();
 
     if (destination_flag_texture){
         SDL_DestroyTexture(destination_flag_texture);
@@ -230,6 +232,8 @@ bool GameApp::Initialize() {
     previous_peasant_grid_x = peasant.GetGridX();
     previous_peasant_grid_y = peasant.GetGridY();
 
+    control_server.Start();
+
     return true;
 }
 
@@ -350,6 +354,8 @@ void GameApp::ProcessEvents() {
 }
 
 void GameApp::Update(float delta_time) {
+    ProcessControlRequests();
+
     int days_advanced = game_time.Update(delta_time);
 
     if (days_advanced > 0) {
@@ -804,4 +810,47 @@ TelemetrySnapshot GameApp::BuildTelemetrySnapshot() const {
     snapshot.agents.push_back(agent);
 
     return snapshot;
+}
+
+void GameApp::ProcessControlRequests(){
+    ControlRequest request;
+
+    while (control_server.TryPopRequest(request)){
+        ControlResponse response;
+        response.id = request.id;
+        response.version = 1;
+
+        if (request.type == ControlRequestType::Observe){
+            response.type = ControlResponseType::Observation;
+            response.observation = BuildAgentObservation(farm, peasant, game_time, 1);
+        }
+        else if (request.type == ControlRequestType::Step){
+            if (!request.action.has_value()){
+                response.type = ControlResponseType::Error;
+                response.error_message = "Step request is missing an action";
+            }
+            else{
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+                pathfinding_result = PathfindingResult{};
+                active_goal.reset();
+
+                bool action_succeeded = ApplyAgentAction(
+                    peasant,
+                    farm,
+                    request.action.value()
+                );
+
+                response.type = ControlResponseType::StepResult;
+                response.action_succeeded = action_succeeded;
+                response.observation = BuildAgentObservation(farm, peasant, game_time, 1);
+            }
+        }
+        else{
+            response.type = ControlResponseType::Error;
+            response.error_message = "Request type not implemented";
+        }
+
+        control_server.SubmitResponse(response);
+    }
 }

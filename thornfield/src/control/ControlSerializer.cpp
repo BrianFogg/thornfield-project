@@ -5,88 +5,12 @@
 
 using json = nlohmann::json;
 
-ControlRequest ParseControlRequest(const std::string& message){
-    json root = json::parse(message);
-
-    ControlRequest request;
-
-    request.version = root.at("version").get<int>();
-    request.id = root.at("id").get<int>();
-
-    std::string type = root.at("type").get<std::string>();
-    request.type = ConvertRequestType(type);
-
-    if (request.version != 1){
-        throw std::runtime_error("Unsupported control protocol version");
-    }
-
-    if (request.type == ControlRequestType::Step){
-        if (!root.contains("action")){
-            throw std::runtime_error("Step request missing action");
-        }
-
-        json action_json = root.at("action");
-
-        AgentAction action;
-
-        action.type = ConvertActionType(action_json.at("type").get<std::string>());
-
-        action.dx = action_json.value("dx", 0);
-        action.dy = action_json.value("dy", 0);
-
-        if (
-            action_json.contains("crop_type") &&
-            !action_json["crop_type"].is_null()
-        )
-        {
-            action.crop_type = ConvertCropType(
-                action_json["crop_type"].get<std::string>()
-            );
-        }
-
-        request.action = action;
-    }
-
-    return request;
-}
-
-std::string SerializeControlResponse(const ControlResponse& response){
-    json root = json::object();
-
-    root["version"] = response.version;
-    root["id"] = response.id;
-    root["type"] = ConvertResponseType(response.type);
-
-    if (response.action_succeeded.has_value()){
-        root["action_succeeded"] = *response.action_succeeded;
-    }
-    else{
-        root["action_succeeded"] = nullptr;
-    }
-
-    if (response.error_message.has_value()){
-        root["error_message"] = *response.error_message;
-    }
-    else{
-        root["error_message"] = nullptr;
-    }
-
-    if (response.observation.has_value()){
-        root["observation"] = ConvertObservation(*response.observation);
-    }
-    else{
-        root["observation"] = nullptr;
-    }
-
-    return root.dump();
-}
-
 namespace{
     ControlRequestType ConvertRequestType(const std::string& type)
     {
         if (type == "observe"){return ControlRequestType::Observe;}
-        else if (type == "reset"){return ControlRequestType::Reset;}
         else if (type == "step"){return ControlRequestType::Step;}
+        else if (type == "reset"){return ControlRequestType::Reset;}
         else {throw std::runtime_error("Failed to identify control request type");}
     }
 
@@ -190,30 +114,24 @@ namespace{
             tile_json["tile_type"] = ConvertTileType(tile.tile_type);
             tile_json["walkable"] = tile.walkable;
 
-            if (tile.crop_type.has_value())
-            {
+            if (tile.crop_type.has_value()){
                 tile_json["crop_type"] = ConvertCropTypeToString(*tile.crop_type);
             }
-            else
-            {
+            else{
                 tile_json["crop_type"] = nullptr;
             }
 
-            if (tile.growth_stage.has_value())
-            {
+            if (tile.growth_stage.has_value()){
                 tile_json["growth_stage"] = ConvertGrowthStage(*tile.growth_stage);
             }
-            else
-            {
+            else{
                 tile_json["growth_stage"] = nullptr;
             }
 
-            if (tile.world_object_type.has_value())
-            {
+            if (tile.world_object_type.has_value()){
                 tile_json["world_object_type"] = ConvertWorldObjectType(*tile.world_object_type);
             }
-            else
-            {
+            else{
                 tile_json["world_object_type"] = nullptr;
             }
 
@@ -222,4 +140,80 @@ namespace{
 
         return root;
     }
+}
+
+ControlRequest ParseControlRequest(const std::string& message){
+    json root = json::parse(message);
+
+    ControlRequest request;
+
+    request.version = root.at("version").get<int>();
+    request.id = root.at("id").get<int>();
+
+    std::string type = root.at("type").get<std::string>();
+    request.type = ConvertRequestType(type);
+
+    if (request.version != 1){
+        throw std::runtime_error("Unsupported control protocol version");
+    }
+
+    if (request.type == ControlRequestType::Step){
+        if (!root.contains("action")){
+            throw std::runtime_error("Step request missing action");
+        }
+
+        json action_json = root.at("action");
+
+        AgentAction action;
+
+        action.type = ConvertActionType(action_json.at("type").get<std::string>());
+
+        action.dx = action_json.value("dx", 0);
+        action.dy = action_json.value("dy", 0);
+
+        if (
+            action_json.contains("crop_type") &&
+            !action_json["crop_type"].is_null()
+        )
+        {
+            action.crop_type = ConvertCropType(
+                action_json["crop_type"].get<std::string>()
+            );
+        }
+
+        request.action = action;
+    }
+
+    return request;
+}
+
+std::string SerializeControlResponse(const ControlResponse& response){
+    json root = json::object();
+
+    root["version"] = response.version;
+    root["id"] = response.id;
+    root["type"] = ConvertResponseType(response.type);
+
+    if (response.action_succeeded.has_value()){
+        root["action_succeeded"] = *response.action_succeeded;
+    }
+    else{
+        root["action_succeeded"] = nullptr;
+    }
+
+    if (response.error_message.has_value()){
+        root["error_message"] = *response.error_message;
+    }
+    else{
+        root["error_message"] = nullptr;
+    }
+
+    if (response.observation.has_value()){
+        root["observation"] = ConvertObservation(*response.observation);
+    }
+    else{
+        root["observation"] = nullptr;
+    }
+
+    return root.dump();
 }

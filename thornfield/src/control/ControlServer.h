@@ -7,6 +7,7 @@
 #include <condition_variable>
 
 #include "ControlMessages.h"
+#include "ControlSocket.h"
 
 class ControlServer {
     private:
@@ -17,6 +18,8 @@ class ControlServer {
 
         std::queue<ControlRequest>  request_queue;
         std::queue<ControlResponse>  response_queue;
+
+        ControlSocket control_socket;
 
     public:
         ControlServer() = default;
