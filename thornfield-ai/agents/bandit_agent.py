@@ -20,7 +20,7 @@ class BanditAgent:
             "Right": 0.0,
         }
     
-    def choose_action(self):
+    def choose_action(self, observation=None):
         random_number =  random.random()
 
         if random_number < self.epsilon:

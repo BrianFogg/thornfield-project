@@ -8,6 +8,7 @@ from actions.movement import move_peasant
 from agents.bandit_agent import BanditAgent
 from control.client import ControlClient
 from training.rewards import determine_reward
+from observations.observation_adapter import normalize_observation
 
 
 RUN_MODE = "visible"
@@ -32,7 +33,9 @@ def run_headless(agent):
 
     observation = env.reset()
 
-    print("Agent start:",observation.agent.grid_x,observation.agent.grid_y)
+    observation = normalize_observation(observation)
+
+    print("Agent start:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
     for step_number in range(STEPS):
         choice = agent.choose_action()
@@ -54,6 +57,7 @@ def run_visible(agent):
     with ControlClient() as client:
         response = client.observe()
         observation = response["observation"]
+        observation = normalize_observation(observation)
 
         print("Agent start:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 

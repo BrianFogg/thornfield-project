@@ -24,6 +24,7 @@ Thornfield includes helper scripts for Windows and macOS so the C++ simulation, 
 | Run Rust Observer | `.\scripts\windows\run-observer.ps1` | `./scripts/mac/run-observer.sh` |
 | Run Python AI | `.\scripts\windows\run-ai.ps1` | `./scripts/mac/run-ai.sh` |
 | Run full stack | `.\scripts\windows\run-all.ps1` | `./scripts/mac/run-all.sh` |
+| Run full stack - Console Hidden | `.\scripts\windows\run-all-hidden.ps1` | `./scripts/mac/run-all-hidden.sh` |
 
 ### Direct CMake Commands
 
