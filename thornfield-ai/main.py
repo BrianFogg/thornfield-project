@@ -4,15 +4,16 @@ from pathlib import Path
 
 import thornfield_cpp
 
-from actions.movement import move_peasant
 from agents.bandit_agent import BanditAgent
+from agents.reactive_agent import ReactiveAgent
 from control.client import ControlClient
 from training.rewards import determine_reward
 from observations.observation_adapter import normalize_observation
+from actions.action_executor import execute_headless_action, execute_visible_action
 
 
 RUN_MODE = "visible"
-AGENT_TYPE = "bandit"
+AGENT_TYPE = "reactive"
 
 STEPS = 100
 VISIBLE_STEP_DELAY = 0.35
@@ -22,6 +23,8 @@ OBSERVATION_RADIUS = 1
 def create_agent(agent_type):
     if agent_type == "bandit":
         return BanditAgent()
+    elif agent_type == "reactive":
+        return ReactiveAgent()
 
     raise ValueError(f"Unknown agent type: {agent_type}")
 
@@ -38,17 +41,16 @@ def run_headless(agent):
     print("Agent start:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
     for step_number in range(STEPS):
-        choice = agent.choose_action()
+        choice = agent.choose_action(observation)
 
-        action = move_peasant(choice)
-        result = env.step(action)
+        result = execute_headless_action(env, choice)
 
         reward = determine_reward(result.action_succeeded)
         agent.update(choice,reward)
 
-        observation = result.observation
+        observation = normalize_observation(result.observation)
 
-        print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation.agent.grid_x,observation.agent.grid_y)
+        print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
     return observation
 
@@ -62,9 +64,9 @@ def run_visible(agent):
         print("Agent start:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
         for step_number in range(STEPS):
-            choice = agent.choose_action()
+            choice = agent.choose_action(observation)
 
-            response = client.move(choice)
+            response = execute_visible_action(client, choice)
 
             if response["type"] == "error":
                 print("Control error:",response["error_message"])
@@ -74,7 +76,7 @@ def run_visible(agent):
             reward = determine_reward(action_succeeded)
             agent.update(choice,reward)
 
-            observation = response["observation"]
+            observation = normalize_observation(response["observation"])
 
             print(f"Step {step_number + 1}:",choice,"| success:",action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
             time.sleep(VISIBLE_STEP_DELAY)
