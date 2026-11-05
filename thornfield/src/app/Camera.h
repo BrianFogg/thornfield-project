@@ -17,4 +17,6 @@ public:
     int GetVisibleHeight() const {return visible_height;}
 
     void SetPosition(int tile_x, int tile_y, int world_width, int world_height);
+
+    void SetVisibleSize(int width, int height);
 };

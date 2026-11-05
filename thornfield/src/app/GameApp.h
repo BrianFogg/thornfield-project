@@ -59,12 +59,20 @@ private:
     int previous_peasant_grid_x = 0;
     int previous_peasant_grid_y = 0;
 
-    int sidebar_x = 788;
+    int sidebar_x = 0;
+    int sidebar_width = 400;
+    int sidebar_margin = 12;
     int season_offset_x = 180;
     int panel_padding = 20;
 
     float telemetry_timer = 0.0f;
     float telemetry_interval = 0.25f;
+
+    int tile_size = 64;
+    int world_viewport_x = 0;
+    int world_viewport_y = 0;
+    int world_viewport_width = 0;
+    int world_viewport_height = 0;
 
     Farm farm;
     Peasant peasant;
@@ -88,6 +96,7 @@ private:
     TelemetrySnapshot BuildTelemetrySnapshot() const;
 
     void ProcessControlRequests();
+    void UpdateLayout();
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

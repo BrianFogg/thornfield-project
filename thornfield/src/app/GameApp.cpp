@@ -12,6 +12,7 @@
 
 GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
+        UpdateLayout();
         telemetry_publisher.Start();
 }
 
@@ -141,7 +142,7 @@ bool GameApp::Initialize() {
         return false;
     }
 
-    window = SDL_CreateWindow("Thornfield", window_width, window_height, 0);
+    window = SDL_CreateWindow("Thornfield", window_width, window_height, SDL_WINDOW_RESIZABLE);
     if (!window) {
         SDL_Log("Couldn't create window: %s", SDL_GetError());
         return false;
@@ -259,8 +260,16 @@ void GameApp::ProcessEvents() {
 
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
             if (event.button.button == SDL_BUTTON_LEFT) {
-                int screen_tile_x = static_cast<int>(event.button.x / 64.0f);
-                int screen_tile_y = static_cast<int>(event.button.y / 64.0f);
+                bool inside_viewport =
+                    event.button.x >= world_viewport_x &&
+                    event.button.x < world_viewport_x + world_viewport_width &&
+                    event.button.y >= world_viewport_y &&
+                    event.button.y < world_viewport_y + world_viewport_height;
+
+                if (!inside_viewport){continue;}
+
+                int screen_tile_x = static_cast<int>((event.button.x - world_viewport_x) / tile_size);
+                int screen_tile_y = static_cast<int>((event.button.y - world_viewport_y) / tile_size);
 
                 bool visible_x = screen_tile_x >= 0 && screen_tile_x < camera.GetVisibleWidth();
                 bool visible_y = screen_tile_y >= 0 && screen_tile_y < camera.GetVisibleHeight();
@@ -282,6 +291,13 @@ void GameApp::ProcessEvents() {
                     }
                 }
             }
+            continue;
+        }
+
+        if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+            window_width = event.window.data1;
+            window_height = event.window.data2;
+            UpdateLayout();
             continue;
         }
 
@@ -433,7 +449,6 @@ void GameApp::Update(float delta_time) {
 }
 
 void GameApp::Render() {
-    constexpr float tile_size = 64.0f;
     SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
     SDL_RenderClear(renderer);
 
@@ -445,7 +460,12 @@ void GameApp::Render() {
             if (!farm.IsInBounds(world_x, world_y)) {continue;}
 
             const Tile& current_tile = farm.GetTile(world_x, world_y);
-            SDL_FRect rect = {tile_size * x,tile_size * y,tile_size,tile_size};
+            SDL_FRect rect = {
+                static_cast<float>(world_viewport_x + tile_size * x),
+                static_cast<float>(world_viewport_y + tile_size * y),
+                static_cast<float>(tile_size),
+                static_cast<float>(tile_size)
+            };
 
             switch(current_tile.type){
                 case (TileType::Grass):
@@ -510,8 +530,8 @@ void GameApp::Render() {
 
                 if (!visible_x || !visible_y) {continue;}
 
-                float screen_x = (step.x - camera.GetTileX()) * tile_size;
-                float screen_y = (step.y - camera.GetTileY()) * tile_size;
+                float screen_x = world_viewport_x + (step.x - camera.GetTileX()) * tile_size;
+                float screen_y = world_viewport_y + (step.y - camera.GetTileY()) * tile_size;
 
                 SDL_FRect walked_rect = {screen_x + 12.0f,screen_y + 12.0f,tile_size - 24.0f,tile_size - 24.0f};
                 SDL_SetRenderDrawColor(renderer, 255, 60, 60, 255);
@@ -525,8 +545,8 @@ void GameApp::Render() {
 
             if (!visible_x || !visible_y) {continue;}
 
-            float screen_x = (visited.x - camera.GetTileX()) * tile_size;
-            float screen_y = (visited.y - camera.GetTileY()) * tile_size;
+            float screen_x = world_viewport_x + (visited.x - camera.GetTileX()) * tile_size;
+            float screen_y = world_viewport_y + (visited.y - camera.GetTileY()) * tile_size;
 
             SDL_FRect visited_rect = {screen_x + 8.0f,screen_y + 8.0f,tile_size - 16.0f,tile_size - 16.0f};
 
@@ -545,8 +565,8 @@ void GameApp::Render() {
 
             if (!visible_x || !visible_y) {continue;}
 
-            float screen_x = (step.x - camera.GetTileX()) * tile_size;
-            float screen_y = (step.y - camera.GetTileY()) * tile_size;
+            float screen_x = world_viewport_x + (step.x - camera.GetTileX()) * tile_size;
+            float screen_y = world_viewport_y + (step.y - camera.GetTileY()) * tile_size;
 
             SDL_FRect rect = {screen_x,screen_y,tile_size,tile_size};
             SDL_SetRenderDrawColor(renderer, 90, 170, 220, 255);
@@ -560,8 +580,8 @@ void GameApp::Render() {
         bool visible_y = active_goal.value().y >= camera.GetTileY() && active_goal.value().y < camera.GetTileY() + camera.GetVisibleHeight();
 
         if (visible_x && visible_y) {
-            float screen_x =(active_goal.value().x - camera.GetTileX()) * tile_size;
-            float screen_y =(active_goal.value().y - camera.GetTileY()) * tile_size;
+            float screen_x = world_viewport_x + (active_goal.value().x - camera.GetTileX()) * tile_size;
+            float screen_y = world_viewport_y + (active_goal.value().y - camera.GetTileY()) * tile_size;
             SDL_FRect flag_destination = {screen_x,screen_y,tile_size,tile_size};
             
             SDL_RenderTexture(renderer,destination_flag_texture,nullptr,&flag_destination);
@@ -569,10 +589,10 @@ void GameApp::Render() {
     }
 
     // Draw peasant
-    float screen_x =(peasant.GetGridX() - camera.GetTileX()) * tile_size;
-    float screen_y =(peasant.GetGridY() - camera.GetTileY()) * tile_size;
+    float screen_x = world_viewport_x + (peasant.GetGridX() - camera.GetTileX()) * tile_size;
+    float screen_y = world_viewport_y + (peasant.GetGridY() - camera.GetTileY()) * tile_size;
 
-    SDL_FRect peasant_destination = {screen_x,screen_y,64.0f,64.0f};
+    SDL_FRect peasant_destination = {screen_x,screen_y,tile_size,tile_size};
     SDL_FRect peasant_source = {static_cast<float>(peasant_animation_frame) * 64.0f,0.0f,64.0f,64.0f};
 
     switch (peasant.GetDirection()) {
@@ -853,4 +873,21 @@ void GameApp::ProcessControlRequests(){
 
         control_server.SubmitResponse(response);
     }
+}
+
+void GameApp::UpdateLayout(){
+    sidebar_x = window_width - sidebar_width - sidebar_margin;
+
+    world_viewport_x = 0;
+    world_viewport_y = 0;
+    world_viewport_width = sidebar_x;
+    world_viewport_height = window_height;
+
+    int visible_width = world_viewport_width / tile_size;
+    int visible_height = world_viewport_height / tile_size;
+
+    if (visible_width < 1){visible_width = 1;}
+    if (visible_height < 1){visible_height = 1;}
+
+    camera.SetVisibleSize(visible_width,visible_height);
 }
