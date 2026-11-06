@@ -659,36 +659,82 @@ void GameApp::Render() {
             break;
     }
 
-    SDL_FRect season_icon_rect = {static_cast<float>(sidebar_x + 12),18.0f,32.0f,32.0f};
-    SDL_FRect wheat_icon_rect = {static_cast<float>(sidebar_x + 12),108.0f,32.0f,32.0f};
-    SDL_FRect tile_icon_rect = {static_cast<float>(sidebar_x + 12),193.0f,32.0f,32.0f};
-    SDL_FRect hoe_icon_rect = {static_cast<float>(sidebar_x + 12),358.0f,32.0f,32.0f};
 
-    DrawPanel(sidebar_x, 10, 400, 80);
-    SDL_RenderTexture(renderer, current_season_icon, nullptr, &season_icon_rect);
-    DrawText(title, text_x + 40, 20,font);
-    DrawText(day_text, text_x, 55,font);
-    DrawText(season_text, text_x + season_offset_x, 55,font);
+    SDL_FRect wheat_icon_rect = {
+        static_cast<float>(sidebar_x + 12),
+        static_cast<float>(sidebar_y + 8),
+        32.0f,
+        32.0f
+    };
 
-    DrawPanel(sidebar_x, 100, 400, 75);
+    SDL_FRect tile_icon_rect = {
+        static_cast<float>(sidebar_x + 12),
+        static_cast<float>(sidebar_y + 93),
+        32.0f,
+        32.0f
+    };
+
+    SDL_FRect hoe_icon_rect = {
+        static_cast<float>(sidebar_x + 12),
+        static_cast<float>(sidebar_y + 258),
+        32.0f,
+        32.0f
+    };
+
+    //Header
+    DrawPanel(0, 0, window_width, top_bar_height);
+
+    DrawText(title, 20, 16, font);
+    SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);
+    SDL_RenderLine(renderer, 165, 12, 165, top_bar_height - 12);
+    DrawText(day_text, 190, 16, font);
+    SDL_RenderLine(renderer, 305, 12, 305, top_bar_height - 12);
+
+    SDL_FRect header_season_icon_rect = {
+        330.0f,
+        16.0f,
+        32.0f,
+        32.0f
+    };
+
+    SDL_RenderTexture(
+        renderer,
+        current_season_icon,
+        nullptr,
+        &header_season_icon_rect
+    );
+
+    DrawText(season_text, 375, 16, font);
+
+    SDL_SetRenderDrawColor(renderer, 115, 90, 60, 255);
+    SDL_RenderLine(
+        renderer,
+        0,
+        static_cast<float>(top_bar_height - 1),
+        static_cast<float>(window_width),
+        static_cast<float>(top_bar_height - 1)
+    );
+
+    //Side Panel
+    DrawPanel(sidebar_x, sidebar_y, sidebar_width, 75);
     SDL_RenderTexture(renderer, wheat_icon, nullptr, &wheat_icon_rect);
-    DrawText(inventory_text, text_x + 40, 110,font);
-    DrawText(wheat_text, text_x, 140,font);
+    DrawText(inventory_text, text_x + 40, sidebar_y + 10, font);
+    DrawText(wheat_text, text_x, sidebar_y + 40, font);
 
-    DrawPanel(sidebar_x, 185, 400, 155);
+    DrawPanel(sidebar_x, sidebar_y + 85, sidebar_width, 155);
     SDL_RenderTexture(renderer, tile_icon, nullptr, &tile_icon_rect);
-    DrawText(tile_text, text_x + 40, 195,font);
-    DrawText(position_text, text_x, 225,font);
-    DrawText(terrain_text, text_x, 255,font);
-    DrawText(crop_text, text_x, 285,font);
-    DrawText(growth_text, text_x, 315,font);
+    DrawText(tile_text, text_x + 40, sidebar_y + 95, font);
+    DrawText(position_text, text_x, sidebar_y + 125, font);
+    DrawText(terrain_text, text_x, sidebar_y + 155, font);
+    DrawText(crop_text, text_x, sidebar_y + 185, font);
+    DrawText(growth_text, text_x, sidebar_y + 215, font);
 
-    DrawPanel(sidebar_x, 350, 400, 125);
+    DrawPanel(sidebar_x, sidebar_y + 250, sidebar_width, 125);
     SDL_RenderTexture(renderer, hoe_icon, nullptr, &hoe_icon_rect);
-    DrawText(farming_text, text_x + 40, 360,font);
-    DrawText(till_text, text_x, 390,font);
-    DrawText(plant_text, text_x, 420,font);
-    DrawText(harvest_text, text_x, 450,font);
+    DrawText(farming_text, text_x + 40, sidebar_y + 260, font);
+    DrawText(till_text, text_x, sidebar_y + 290, font);
+    DrawText(plant_text, text_x, sidebar_y + 320, font);
+    DrawText(harvest_text, text_x, sidebar_y + 350, font);
 
     //Present new screen
     SDL_RenderPresent(renderer);
@@ -877,11 +923,12 @@ void GameApp::ProcessControlRequests(){
 
 void GameApp::UpdateLayout(){
     sidebar_x = window_width - sidebar_width - sidebar_margin;
+    sidebar_y = top_bar_height + sidebar_margin;
 
     world_viewport_x = 0;
-    world_viewport_y = 0;
+    world_viewport_y = top_bar_height;
     world_viewport_width = sidebar_x;
-    world_viewport_height = window_height;
+    world_viewport_height = window_height - top_bar_height;
 
     int visible_width = world_viewport_width / tile_size;
     int visible_height = world_viewport_height / tile_size;

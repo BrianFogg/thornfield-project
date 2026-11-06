@@ -59,6 +59,7 @@ private:
     int previous_peasant_grid_x = 0;
     int previous_peasant_grid_y = 0;
 
+    int sidebar_y = 0;
     int sidebar_x = 0;
     int sidebar_width = 400;
     int sidebar_margin = 12;
@@ -67,6 +68,8 @@ private:
 
     float telemetry_timer = 0.0f;
     float telemetry_interval = 0.25f;
+
+    int top_bar_height = 64;
 
     int tile_size = 64;
     int world_viewport_x = 0;
