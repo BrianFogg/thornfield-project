@@ -63,7 +63,6 @@ private:
     int sidebar_x = 0;
     int sidebar_width = 400;
     int sidebar_margin = 12;
-    int season_offset_x = 180;
     int panel_padding = 20;
 
     float telemetry_timer = 0.0f;
@@ -100,6 +99,13 @@ private:
 
     void ProcessControlRequests();
     void UpdateLayout();
+
+    void RenderWorld();
+    void RenderPathfinding();
+    void RenderPeasant();
+    void RenderTopBar();
+    void RenderSidebar();
+
 public:
     GameApp(int window_width, int window_height);
     ~GameApp();

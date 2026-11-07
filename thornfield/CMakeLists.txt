@@ -77,6 +77,10 @@ add_executable(thornfield
     src/main.cpp
     src/app/GameApp.cpp
     src/app/Camera.cpp
+    src/app/rendering/GameAppRenderWorld.cpp
+    src/app/rendering/GameAppRenderPathfinding.cpp
+    src/app/rendering/GameAppRenderPeasant.cpp
+    src/app/rendering/GameAppRenderUI.cpp
 )
 
 target_include_directories(thornfield PRIVATE
