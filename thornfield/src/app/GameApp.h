@@ -5,6 +5,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <string>
 #include <optional>
+#include <deque>
 
 #include "world/Farm.h"
 #include "simulation/Peasant.h"
@@ -46,6 +47,8 @@ private:
     SDL_Texture* summer_icon = nullptr;
     SDL_Texture* autumn_icon = nullptr;
     SDL_Texture* winter_icon = nullptr;
+    SDL_Texture* agent_icon = nullptr;
+    SDL_Texture* event_icon = nullptr;
 
     SDL_Texture* peasant_texture = nullptr;
 
@@ -75,6 +78,11 @@ private:
     int world_viewport_y = 0;
     int world_viewport_width = 0;
     int world_viewport_height = 0;
+
+    std::deque<std::string> event_log;
+    int max_event_log_entries = 6;
+
+    void AddEvent(const std::string& message);
 
     Farm farm;
     Peasant peasant;

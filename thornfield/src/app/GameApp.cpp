@@ -26,6 +26,16 @@ GameApp::~GameApp() {
         destination_flag_texture = nullptr;
     }
 
+    if (agent_icon){
+        SDL_DestroyTexture(agent_icon);
+        agent_icon = nullptr;
+    }
+
+    if (event_icon){
+        SDL_DestroyTexture(event_icon);
+        event_icon = nullptr;
+    }
+
     if (wheat_icon){
         SDL_DestroyTexture(wheat_icon);
         wheat_icon = nullptr;
@@ -222,6 +232,12 @@ bool GameApp::Initialize() {
     winter_icon = LoadTexture("assets/ui/winter_icon_32.png");
     if (!winter_icon) {return false;}
 
+    agent_icon = LoadTexture("assets/ui/agent_icon_32.png");
+    if (!agent_icon) {return false;}
+
+    event_icon = LoadTexture("assets/ui/event_log_icon_32.png");
+    if (!event_icon) {return false;}
+
     destination_flag_texture = LoadTexture("assets/ui/destination_flag_64.png");
     if (!destination_flag_texture) {return false;}
 
@@ -234,6 +250,7 @@ bool GameApp::Initialize() {
     previous_peasant_grid_y = peasant.GetGridY();
 
     control_server.Start();
+    AddEvent("Simulation started");
 
     return true;
 }
@@ -286,6 +303,7 @@ void GameApp::ProcessEvents() {
                     path_step_timer = 0.0f;
                     if (pathfinding_result.found && pathfinding_result.path.size() > 1) {
                         path_step_index = 1;
+                        AddEvent("Path started: (" + std::to_string(world_x) + "," + std::to_string(world_y) + ")");
                     } else {
                         path_step_index = 0;
                     }
@@ -347,17 +365,20 @@ void GameApp::ProcessEvents() {
                 }
                 case(SDL_SCANCODE_T): {
                     AgentAction action = {AgentActionType::Till,0,0};
-                    ApplyAgentAction(peasant,farm,action);
+                    bool succeeded = ApplyAgentAction(peasant,farm,action);
+                    if (succeeded){AddEvent("Tile tilled");}
                     break;
                 }
                 case(SDL_SCANCODE_P): {
                     AgentAction action = {AgentActionType::Plant,0,0,CropType::Wheat};
-                    ApplyAgentAction(peasant,farm,action);
+                    bool succeeded = ApplyAgentAction(peasant,farm,action);
+                    if (succeeded){AddEvent("Wheat planted");}
                     break;
                 }
                 case(SDL_SCANCODE_H): {
                     AgentAction action = {AgentActionType::Harvest,0,0};
-                    ApplyAgentAction(peasant,farm,action);
+                    bool succeeded = ApplyAgentAction(peasant,farm,action);
+                    if (succeeded){AddEvent("Wheat harvested");}
                     break;
                 }
                 case(SDL_SCANCODE_F1): {
@@ -376,6 +397,7 @@ void GameApp::Update(float delta_time) {
 
     if (days_advanced > 0) {
         farm.AdvanceCrops(days_advanced);
+        AddEvent("Day advanced: " + std::to_string(game_time.GetDay()));
     }
 
     //Path walking
@@ -396,9 +418,11 @@ void GameApp::Update(float delta_time) {
 
                 if (static_cast<size_t>(path_step_index) >= pathfinding_result.path.size()) {
                     path_step_index = 0;
+                    AddEvent("Path complete");
                 }
             } else {
                 path_step_index = 0;
+                AddEvent("Path interrupted");
             }
 
             path_step_timer = 0.0f;
@@ -660,4 +684,12 @@ void GameApp::UpdateLayout(){
     if (visible_height < 1){visible_height = 1;}
 
     camera.SetVisibleSize(visible_width,visible_height);
+}
+
+void GameApp::AddEvent(const std::string& message){
+    event_log.push_back(message);
+
+    if (event_log.size() > max_event_log_entries){
+        event_log.pop_front();
+    }
 }
