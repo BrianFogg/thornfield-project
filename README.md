@@ -69,9 +69,16 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 | `G` | Grass |
 | `S` | Soil |
 | `W` | Water |
-| `R` | Rock / Stone |
-| `P` | Peasant spawn |
+| `R` | Stone terrain |
+| `D` | Path |
+| `P` | Peasant spawn on Grass |
 | `T` | Tree on Grass |
+| `F` | Fence on Grass |
+| `H` | House on Grass |
+| `B` | Bridge on Water |
+| `L` | Flower on Grass |
+| `N` | Sign on Grass |
+| `O` | Rock object on Grass |
 
 ## Controls
 

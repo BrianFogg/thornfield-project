@@ -31,26 +31,53 @@ LoadedMap LoadFromFile(const std::string& path) {
         if (static_cast<int>(line.size()) != width) {throw std::runtime_error("Map row has incorrect width");}
 
         for (int i = 0; i < width; i++) {
-
+            Tile& tile = farm.GetTile(i, line_count);
             switch (line[i]) {
                 case 'G':
-                    farm.GetTile(i, line_count).type = TileType::Grass;
+                    tile.type = TileType::Grass;
                     break;
                 case 'S':
-                    farm.GetTile(i, line_count).type = TileType::Soil;
+                    tile.type = TileType::Soil;
                     break;
                 case 'W':
-                    farm.GetTile(i, line_count).type = TileType::Water;
+                    tile.type = TileType::Water;
                     break;
                 case 'R':
-                    farm.GetTile(i, line_count).type = TileType::Stone;
+                    tile.type = TileType::Stone;
+                    break;
+                case 'D':
+                    tile.type = TileType::Path;
+                    break;
+                case 'B':
+                    tile.type = TileType::Water;
+                    tile.world_object = WorldObject{WorldObjectType::Bridge};
                     break;
                 case 'T':
-                    farm.GetTile(i, line_count).type = TileType::Grass;
-                    farm.GetTile(i, line_count).world_object = WorldObject{WorldObjectType::Tree};
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::Tree};
+                    break;
+                case 'F':
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::Fence};
+                    break;
+                case 'H':
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::House};
+                    break;
+                case 'L':
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::Flower};
+                    break;
+                case 'N':
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::Sign};
+                    break;
+                case 'O':
+                    tile.type = TileType::Grass;
+                    tile.world_object = WorldObject{WorldObjectType::Rock};
                     break;
                 case 'P':
-                    farm.GetTile(i, line_count).type = TileType::Grass;
+                    tile.type = TileType::Grass;
 
                     map.spawn_x = i;
                     map.spawn_y = line_count;

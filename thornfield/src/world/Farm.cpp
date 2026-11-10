@@ -45,6 +45,18 @@ bool Farm::IsWalkable(int x, int y) const{
         switch(tile.world_object->type){
             case(WorldObjectType::Tree):
                 return false;
+            case(WorldObjectType::Fence):
+                return false;
+            case(WorldObjectType::House):
+                return false;
+            case(WorldObjectType::Sign):
+                return false;
+            case(WorldObjectType::Rock):
+                return false;
+            case(WorldObjectType::Bridge):
+                return true;
+            case(WorldObjectType::Flower):
+                break;
         }
     }
 
@@ -52,6 +64,8 @@ bool Farm::IsWalkable(int x, int y) const{
         case (TileType::Grass):
             return true;
         case (TileType::Soil):
+            return true;
+        case(TileType::Path):
             return true;
         case(TileType::Water):
             return false;
@@ -114,8 +128,17 @@ std::optional<CropType> Farm::HarvestCrop(int x, int y){
 
 int Farm::GetMovementCost(int x, int y) const {
     const Tile& tile = GetTile(x, y);
+
+    if (tile.world_object.has_value()){
+        if (tile.world_object->type == WorldObjectType::Bridge){
+            return 1;
+        }
+    }
+
     switch (tile.type) {
         case TileType::Grass:
+            return 1;
+        case TileType::Path:
             return 1;
         case TileType::Soil:
             return 2;

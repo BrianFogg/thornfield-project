@@ -8,7 +8,8 @@ enum class TileType {
     Grass,
     Soil,
     Water,
-    Stone
+    Stone,
+    Path
 };
 
 struct Tile {

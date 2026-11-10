@@ -101,6 +101,81 @@ GameApp::~GameApp() {
         tree_texture = nullptr;
     }
 
+    if (path_horizontal_texture){
+        SDL_DestroyTexture(path_horizontal_texture );
+        path_horizontal_texture = nullptr;
+    }
+
+    if (path_vertical_texture){
+        SDL_DestroyTexture(path_vertical_texture );
+        path_vertical_texture = nullptr;
+    }
+
+    if (path_corner_texture){
+        SDL_DestroyTexture(path_corner_texture );
+        path_corner_texture = nullptr;
+    }
+
+    if (path_t_texture){
+        SDL_DestroyTexture(path_t_texture);
+        path_t_texture = nullptr;
+    }
+
+    if (path_cross_texture){
+        SDL_DestroyTexture(path_cross_texture);
+        path_cross_texture = nullptr;
+    }
+
+    if (fence_horizontal_texture){
+        SDL_DestroyTexture(fence_horizontal_texture);
+        fence_horizontal_texture = nullptr;
+    }
+
+    if (fence_vertical_texture){
+        SDL_DestroyTexture(fence_vertical_texture);
+        fence_vertical_texture = nullptr;
+    }
+
+    if (fence_corner_texture){
+        SDL_DestroyTexture(fence_corner_texture);
+        fence_corner_texture = nullptr;
+    }
+
+    if (fence_t_texture){
+        SDL_DestroyTexture(fence_t_texture);
+        fence_t_texture = nullptr;
+    }
+
+    if (fence_cross_texture){
+        SDL_DestroyTexture(fence_cross_texture);
+        fence_cross_texture = nullptr;
+    }
+
+    if (bridge_texture){
+        SDL_DestroyTexture(bridge_texture);
+        bridge_texture = nullptr;
+    }
+
+    if (house_texture){
+        SDL_DestroyTexture(house_texture);
+        house_texture = nullptr;
+    }
+
+    if (rock_texture){
+        SDL_DestroyTexture(rock_texture);
+        rock_texture = nullptr;
+    }
+
+    if (flower_texture){
+        SDL_DestroyTexture(flower_texture);
+        flower_texture = nullptr;
+    }
+
+    if (sign_texture){
+        SDL_DestroyTexture(sign_texture);
+        sign_texture = nullptr;
+    }
+
     if (grass_texture){
         SDL_DestroyTexture(grass_texture);
         grass_texture = nullptr;
@@ -192,6 +267,51 @@ bool GameApp::Initialize() {
 
     stone_texture = LoadTexture("assets/tiles/stone_64.png");
     if (!stone_texture) {return false;}
+
+    path_horizontal_texture  = LoadTexture("assets/objects/path_horizontal_64.png");
+    if (!path_horizontal_texture) {return false;}
+
+    path_vertical_texture  = LoadTexture("assets/objects/path_vertical_64.png");
+    if (!path_vertical_texture ) {return false;}
+
+    path_corner_texture  = LoadTexture("assets/objects/path_corner_64.png");
+    if (!path_corner_texture) {return false;}
+
+    path_t_texture  = LoadTexture("assets/objects/path_t_64.png");
+    if (!path_t_texture ) {return false;}
+
+    path_cross_texture  = LoadTexture("assets/objects/path_cross_64.png");
+    if (!path_cross_texture ) {return false;}
+
+    fence_horizontal_texture = LoadTexture("assets/objects/fence_horizontal_64.png");
+    if (!fence_horizontal_texture){return false;}
+
+    fence_vertical_texture = LoadTexture("assets/objects/fence_vertical_64.png");
+    if (!fence_vertical_texture){return false;}
+
+    fence_corner_texture = LoadTexture("assets/objects/fence_corner_64.png");
+    if (!fence_corner_texture){return false;}
+
+    fence_t_texture = LoadTexture("assets/objects/fence_t_64.png");
+    if (!fence_t_texture){return false;}
+
+    fence_cross_texture = LoadTexture("assets/objects/fence_cross_64.png");
+    if (!fence_cross_texture){return false;}
+
+    bridge_texture = LoadTexture("assets/objects/bridge_64.png");
+    if (!bridge_texture) {return false;}
+
+    house_texture = LoadTexture("assets/objects/house_64.png");
+    if (!house_texture) {return false;}
+
+    rock_texture = LoadTexture("assets/objects/rock_64.png");
+    if (!rock_texture) {return false;}
+
+    flower_texture = LoadTexture("assets/objects/flower_64.png");
+    if (!flower_texture) {return false;}
+
+    sign_texture = LoadTexture("assets/objects/sign_64.png");
+    if (!sign_texture) {return false;}
 
     tree_texture = LoadTexture("assets/objects/tree_64.png");
     if (!tree_texture) {return false;}

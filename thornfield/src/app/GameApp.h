@@ -33,7 +33,24 @@ private:
     SDL_Texture* soil_texture = nullptr;
     SDL_Texture* water_texture = nullptr;
     SDL_Texture* stone_texture = nullptr;
+
+    SDL_Texture* path_horizontal_texture = nullptr;
+    SDL_Texture* path_vertical_texture = nullptr;
+    SDL_Texture* path_corner_texture = nullptr;
+    SDL_Texture* path_t_texture = nullptr;
+    SDL_Texture* path_cross_texture = nullptr;
+    SDL_Texture* fence_horizontal_texture = nullptr;
+    SDL_Texture* fence_vertical_texture = nullptr;
+    SDL_Texture* fence_corner_texture = nullptr;
+    SDL_Texture* fence_t_texture = nullptr;
+    SDL_Texture* fence_cross_texture = nullptr;
+
     SDL_Texture* tree_texture = nullptr;
+    SDL_Texture* bridge_texture = nullptr;
+    SDL_Texture* house_texture = nullptr;
+    SDL_Texture* rock_texture = nullptr;
+    SDL_Texture* flower_texture = nullptr;
+    SDL_Texture* sign_texture = nullptr;
 
     SDL_Texture* wheat_seed_texture = nullptr;
     SDL_Texture* wheat_sprout_texture = nullptr;

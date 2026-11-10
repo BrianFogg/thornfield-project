@@ -10,6 +10,8 @@ const char* TileTypeToString(TileType type){
             return "Water";
         case(TileType::Stone):
             return "Stone";
+        case(TileType::Path):
+            return "Path";
     }
     return "Unknown";
 }
