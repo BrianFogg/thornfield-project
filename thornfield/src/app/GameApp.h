@@ -33,12 +33,8 @@ private:
     SDL_Texture* soil_texture = nullptr;
     SDL_Texture* water_texture = nullptr;
     SDL_Texture* stone_texture = nullptr;
+    SDL_Texture* path_texture = nullptr;
 
-    SDL_Texture* path_horizontal_texture = nullptr;
-    SDL_Texture* path_vertical_texture = nullptr;
-    SDL_Texture* path_corner_texture = nullptr;
-    SDL_Texture* path_t_texture = nullptr;
-    SDL_Texture* path_cross_texture = nullptr;
     SDL_Texture* fence_horizontal_texture = nullptr;
     SDL_Texture* fence_vertical_texture = nullptr;
     SDL_Texture* fence_corner_texture = nullptr;
@@ -90,6 +86,7 @@ private:
 
     int top_bar_height = 64;
 
+    static constexpr int asset_pixels_per_tile = 64;
     int tile_size = 64;
     int world_viewport_x = 0;
     int world_viewport_y = 0;
@@ -130,6 +127,8 @@ private:
     void RenderPeasant();
     void RenderTopBar();
     void RenderSidebar();
+
+    void RenderWorldObjectTexture(SDL_Texture* texture,const SDL_FRect& rectangle, float x_offset,float y_offset);
 
 public:
     GameApp(int window_width, int window_height);

@@ -101,29 +101,9 @@ GameApp::~GameApp() {
         tree_texture = nullptr;
     }
 
-    if (path_horizontal_texture){
-        SDL_DestroyTexture(path_horizontal_texture );
-        path_horizontal_texture = nullptr;
-    }
-
-    if (path_vertical_texture){
-        SDL_DestroyTexture(path_vertical_texture );
-        path_vertical_texture = nullptr;
-    }
-
-    if (path_corner_texture){
-        SDL_DestroyTexture(path_corner_texture );
-        path_corner_texture = nullptr;
-    }
-
-    if (path_t_texture){
-        SDL_DestroyTexture(path_t_texture);
-        path_t_texture = nullptr;
-    }
-
-    if (path_cross_texture){
-        SDL_DestroyTexture(path_cross_texture);
-        path_cross_texture = nullptr;
+    if (path_texture){
+        SDL_DestroyTexture(path_texture );
+        path_texture = nullptr;
     }
 
     if (fence_horizontal_texture){
@@ -268,20 +248,8 @@ bool GameApp::Initialize() {
     stone_texture = LoadTexture("assets/tiles/stone_64.png");
     if (!stone_texture) {return false;}
 
-    path_horizontal_texture  = LoadTexture("assets/objects/path_horizontal_64.png");
-    if (!path_horizontal_texture) {return false;}
-
-    path_vertical_texture  = LoadTexture("assets/objects/path_vertical_64.png");
-    if (!path_vertical_texture ) {return false;}
-
-    path_corner_texture  = LoadTexture("assets/objects/path_corner_64.png");
-    if (!path_corner_texture) {return false;}
-
-    path_t_texture  = LoadTexture("assets/objects/path_t_64.png");
-    if (!path_t_texture ) {return false;}
-
-    path_cross_texture  = LoadTexture("assets/objects/path_cross_64.png");
-    if (!path_cross_texture ) {return false;}
+    path_texture  = LoadTexture("assets/objects/path_full_64.png");
+    if (!path_texture) {return false;}
 
     fence_horizontal_texture = LoadTexture("assets/objects/fence_horizontal_64.png");
     if (!fence_horizontal_texture){return false;}
@@ -301,7 +269,7 @@ bool GameApp::Initialize() {
     bridge_texture = LoadTexture("assets/objects/bridge_64.png");
     if (!bridge_texture) {return false;}
 
-    house_texture = LoadTexture("assets/objects/house_64.png");
+    house_texture = LoadTexture("assets/objects/house_384x256.png");
     if (!house_texture) {return false;}
 
     rock_texture = LoadTexture("assets/objects/rock_64.png");
@@ -313,7 +281,7 @@ bool GameApp::Initialize() {
     sign_texture = LoadTexture("assets/objects/sign_64.png");
     if (!sign_texture) {return false;}
 
-    tree_texture = LoadTexture("assets/objects/tree_64.png");
+    tree_texture = LoadTexture("assets/objects/tree_96x128.png");
     if (!tree_texture) {return false;}
 
     wheat_seed_texture = LoadTexture("assets/crops/wheat_seed_64.png");
@@ -592,18 +560,32 @@ void GameApp::Update(float delta_time) {
     }
 }
 
-void GameApp::Render() {
-    SDL_SetRenderDrawColor(renderer, 24, 31, 24, 255); //Background
+void GameApp::Render(){
+    SDL_SetRenderDrawColor(renderer,24,31,24,255);
     SDL_RenderClear(renderer);
 
+    //Limit game rendering to the world viewport
+    SDL_Rect world_clip = {
+        world_viewport_x,
+        world_viewport_y,
+        world_viewport_width,
+        world_viewport_height
+    };
+
+    SDL_SetRenderClipRect(renderer,&world_clip);
+
+    //World rendering
     RenderWorld();
     RenderPathfinding();
     RenderPeasant();
 
+    //Remove clipping before drawing UI
+    SDL_SetRenderClipRect(renderer,nullptr);
+
+    //UI rendering
     RenderTopBar();
     RenderSidebar();
 
-    //Present new screen
     SDL_RenderPresent(renderer);
 }
 
@@ -797,8 +779,8 @@ void GameApp::UpdateLayout(){
     world_viewport_width = sidebar_x;
     world_viewport_height = window_height - top_bar_height;
 
-    int visible_width = world_viewport_width / tile_size;
-    int visible_height = world_viewport_height / tile_size;
+    int visible_width = (world_viewport_width + tile_size - 1) / tile_size;
+    int visible_height = (world_viewport_height + tile_size - 1) / tile_size;
 
     if (visible_width < 1){visible_width = 1;}
     if (visible_height < 1){visible_height = 1;}

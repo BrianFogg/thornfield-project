@@ -24,6 +24,9 @@ LoadedMap LoadFromFile(const std::string& path) {
     int line_count = 0;
     int spawn_count = 0;
 
+    constexpr int house_width = 6;
+    constexpr int house_height = 3;
+
     while (std::getline(file, line)) {
 
         if (line_count >= height) {throw std::runtime_error("Map has too many rows");}
@@ -50,31 +53,51 @@ LoadedMap LoadFromFile(const std::string& path) {
                     break;
                 case 'B':
                     tile.type = TileType::Water;
-                    tile.world_object = WorldObject{WorldObjectType::Bridge};
+                    tile.world_object = WorldObject{WorldObjectType::Bridge,1,1,0,0};
                     break;
                 case 'T':
                     tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::Tree};
+                    tile.world_object = WorldObject{WorldObjectType::Tree,1,1,0,0};
                     break;
                 case 'F':
                     tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::Fence};
+                    tile.world_object = WorldObject{WorldObjectType::Fence,1,1,0,0};
                     break;
-                case 'H':
-                    tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::House};
+
+                case 'H': {
+                    if (i + house_width > width) {
+                        throw std::runtime_error("House footprint exceeds map width");
+                    }
+
+                    if (line_count + house_height > height) {
+                        throw std::runtime_error("House footprint exceeds map height");
+                    }
+
+                    for (int local_y = 0; local_y < house_height; local_y++) {
+                        for (int local_x = 0; local_x < house_width; local_x++) {
+                            Tile& house_tile = farm.GetTile(
+                                i + local_x,
+                                line_count + local_y
+                            );
+
+                            house_tile.type = TileType::Grass;
+                            house_tile.world_object = WorldObject{WorldObjectType::House,house_width,house_height,local_x,local_y};
+                        }
+                    }
+
                     break;
+                }
                 case 'L':
                     tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::Flower};
+                    tile.world_object = WorldObject{WorldObjectType::Flower,1,1,0,0};
                     break;
                 case 'N':
                     tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::Sign};
+                    tile.world_object = WorldObject{WorldObjectType::Sign,1,1,0,0};
                     break;
                 case 'O':
                     tile.type = TileType::Grass;
-                    tile.world_object = WorldObject{WorldObjectType::Rock};
+                    tile.world_object = WorldObject{WorldObjectType::Rock,1,1,0,0};
                     break;
                 case 'P':
                     tile.type = TileType::Grass;

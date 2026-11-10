@@ -12,4 +12,10 @@ enum class WorldObjectType{
 
 struct WorldObject{
     WorldObjectType type;
+
+    int footprint_width  = 1;
+    int footprint_height = 1;
+
+    int local_x = 0;
+    int local_y = 0;
 };

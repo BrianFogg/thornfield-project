@@ -2,20 +2,6 @@
 
 void GameApp::RenderWorld(){
 
-    auto is_path = [&](int x, int y){
-        if (!farm.IsInBounds(x,y)){return false;}
-
-        const Tile& tile = farm.GetTile(x,y);
-
-        if (tile.type == TileType::Path){return true;}
-
-        if (tile.world_object.has_value()){
-            if (tile.world_object->type == WorldObjectType::Bridge){return true;}
-        }
-
-        return false;
-    };
-
     auto is_fence = [&](int x, int y){
         if (!farm.IsInBounds(x,y)){return false;}
 
@@ -26,6 +12,7 @@ void GameApp::RenderWorld(){
         return tile.world_object->type == WorldObjectType::Fence;
     };
 
+    //Terrain Rendering
     for (int x = 0;x < camera.GetVisibleWidth();x++){
         for (int y = 0;y < camera.GetVisibleHeight();y++){
 
@@ -60,67 +47,30 @@ void GameApp::RenderWorld(){
                     break;
 
                 case(TileType::Path): {
-                    bool up = is_path(world_x,world_y - 1);
-                    bool right = is_path(world_x + 1,world_y);
-                    bool down = is_path(world_x,world_y + 1);
-                    bool left = is_path(world_x - 1,world_y);
-
-                    int connections = up + right + down + left;
-
-                    SDL_Texture* selected_path_texture = path_horizontal_texture;
-                    double angle = 0.0;
-
-                    if (connections == 4){
-                        selected_path_texture = path_cross_texture;
-                    }
-                    else if (connections == 3){
-                        selected_path_texture = path_t_texture;
-
-                        if (!down){angle = 0.0;}
-                        else if (!left){angle = 90.0;}
-                        else if (!up){angle = 180.0;}
-                        else if (!right){angle = 270.0;}
-                    }
-                    else if (connections == 2){
-                        if (left && right){
-                            selected_path_texture = path_horizontal_texture;
-                        }
-                        else if (up && down){
-                            selected_path_texture = path_vertical_texture;
-                        }
-                        else{
-                            selected_path_texture = path_corner_texture;
-
-                            if (up && right){angle = 0.0;}
-                            else if (right && down){angle = 90.0;}
-                            else if (down && left){angle = 180.0;}
-                            else if (left && up){angle = 270.0;}
-                        }
-                    }
-                    else if (connections == 1){
-                        if (left || right){
-                            selected_path_texture = path_horizontal_texture;
-                        }
-                        else{
-                            selected_path_texture = path_vertical_texture;
-                        }
-                    }
-
-                    SDL_RenderTextureRotated(
-                        renderer,
-                        selected_path_texture,
-                        nullptr,
-                        &rect,
-                        angle,
-                        nullptr,
-                        SDL_FLIP_NONE
-                    );
-
+                    SDL_RenderTexture(renderer,path_texture,nullptr,&rect);
                     break;
                 }
             }
+        }
+    }
 
-            //Plant growth rendering
+    //Crop Rendering
+    for (int x = 0;x < camera.GetVisibleWidth();x++){
+        for (int y = 0;y < camera.GetVisibleHeight();y++){
+
+            int world_x = camera.GetTileX() + x;
+            int world_y = camera.GetTileY() + y;
+            if (!farm.IsInBounds(world_x,world_y)){continue;}
+
+            const Tile& current_tile = farm.GetTile(world_x,world_y);
+
+            SDL_FRect rect = {
+                static_cast<float>(world_viewport_x + tile_size * x),
+                static_cast<float>(world_viewport_y + tile_size * y),
+                static_cast<float>(tile_size),
+                static_cast<float>(tile_size)
+            };
+
             if (current_tile.crop.has_value()){
                 switch(current_tile.crop->GetGrowthStage()){
                     case(GrowthStage::Seed):
@@ -140,12 +90,33 @@ void GameApp::RenderWorld(){
                         break;
                 }
             }
+        }
+    }
 
-            //Render World Objects
+    //Render World Objects
+    constexpr int object_margin = 6;
+
+    for (int x = -object_margin;x < camera.GetVisibleWidth() + object_margin;x++){
+        for (int y = -object_margin;y < camera.GetVisibleHeight() + object_margin;y++){
+
+            int world_x = camera.GetTileX() + x;
+            int world_y = camera.GetTileY() + y;
+
+            if (!farm.IsInBounds(world_x,world_y)){continue;}
+
+            const Tile& current_tile = farm.GetTile(world_x,world_y);
+
+            SDL_FRect rect = {
+                static_cast<float>(world_viewport_x + tile_size * x),
+                static_cast<float>(world_viewport_y + tile_size * y),
+                static_cast<float>(tile_size),
+                static_cast<float>(tile_size)
+            };
+
             if (current_tile.world_object.has_value()){
                 switch(current_tile.world_object->type){
                     case(WorldObjectType::Tree):
-                        SDL_RenderTexture(renderer,tree_texture,nullptr,&rect);
+                        RenderWorldObjectTexture(tree_texture,rect,-0.25f,-1.0f);
                         break;
 
                     case(WorldObjectType::Fence): {
@@ -213,11 +184,13 @@ void GameApp::RenderWorld(){
                         break;
 
                     case(WorldObjectType::House):
-                        SDL_RenderTexture(renderer,house_texture,nullptr,&rect);
+                        if (current_tile.world_object->local_x == 0 && current_tile.world_object->local_y == 0){
+                            RenderWorldObjectTexture(house_texture,rect,0.0f,-1.0f);
+                        }
                         break;
 
                     case(WorldObjectType::Rock):
-                        SDL_RenderTexture(renderer,rock_texture,nullptr,&rect);
+                        RenderWorldObjectTexture(rock_texture,rect,0.0f,0.0f);
                         break;
 
                     case(WorldObjectType::Flower):
@@ -229,6 +202,23 @@ void GameApp::RenderWorld(){
                         break;
                 }
             }
+        }
+    }
+
+    //Render Debug 
+    for (int x = 0;x < camera.GetVisibleWidth();x++){
+        for (int y = 0;y < camera.GetVisibleHeight();y++){
+
+            int world_x = camera.GetTileX() + x;
+            int world_y = camera.GetTileY() + y;
+            if (!farm.IsInBounds(world_x,world_y)){continue;}
+
+            SDL_FRect rect = {
+                static_cast<float>(world_viewport_x + tile_size * x),
+                static_cast<float>(world_viewport_y + tile_size * y),
+                static_cast<float>(tile_size),
+                static_cast<float>(tile_size)
+            };
 
             if (debug_overlay_enabled){
                 SDL_SetRenderDrawColor(renderer,170,70,70,255);
@@ -250,4 +240,31 @@ void GameApp::RenderWorld(){
             }
         }
     }
+}
+
+void GameApp::RenderWorldObjectTexture(SDL_Texture* texture,const SDL_FRect& rectangle, float x_offset,float y_offset){
+    float texture_width = 0.0f;
+    float texture_height = 0.0f;
+
+    if (!texture){return;}
+
+    if (!SDL_GetTextureSize(texture,&texture_width,&texture_height)){return;}
+
+    float visual_width_tiles = texture_width / asset_pixels_per_tile;
+    float visual_height_tiles = texture_height / asset_pixels_per_tile;
+
+    float screen_width = visual_width_tiles * tile_size;
+    float screen_height = visual_height_tiles * tile_size;
+
+    float destination_x = rectangle.x + (x_offset * tile_size);
+    float destination_y = rectangle.y + (y_offset * tile_size);
+
+    SDL_FRect rect = {
+        destination_x,
+        destination_y,
+        screen_width,
+        screen_height
+    };
+
+    SDL_RenderTexture(renderer,texture,nullptr,&rect);
 }
