@@ -2,12 +2,21 @@
 
 
 void GameApp::RenderTopBar(){
+
+    const int header_padding = 20;
+    const int header_spacing = 25;
+    const int header_content_y = 16;
+    const int icon_size = 32;
+
+    const int title_width = 145;
+    const int day_width = 115;
+
     std::string title = "THORNFIELD";
     std::string day_text = "Day: " + std::to_string(game_time.GetDay());
     std::string season_text = std::string(SeasonToString(game_time.GetSeason()));
 
     SDL_Texture* current_season_icon = nullptr;
-    switch (game_time.GetSeason()) {
+    switch (game_time.GetSeason()){
         case Season::Spring:
             current_season_icon = spring_icon;
             break;
@@ -25,35 +34,46 @@ void GameApp::RenderTopBar(){
             break;
     }
 
+    int title_x = header_padding;
+    int title_end_x = title_x + title_width;
+
+    int day_x = title_end_x + header_spacing;
+    int day_end_x = day_x + day_width;
+
+    int season_x = day_end_x + header_spacing;
+    int season_text_x = season_x + icon_size + 13;
+
     //Header
-    DrawPanel(0, 0, window_width, top_bar_height);
+    DrawPanel(0,0,window_width,top_bar_height);
+    DrawText(title,title_x,header_content_y,font);
+    SDL_SetRenderDrawColor(renderer,95,76,55,255);
 
-    DrawText(title, 20, 16, font);
+    if (window_width > title_end_x){
+        SDL_RenderLine(renderer,title_end_x,12,title_end_x,top_bar_height - 12);
+    }
 
-    SDL_SetRenderDrawColor(renderer, 95, 76, 55, 255);
-    SDL_RenderLine(renderer, 165, 12, 165, top_bar_height - 12);
+    if (window_width > day_end_x + header_spacing){
+        DrawText(day_text,day_x,header_content_y,font);
 
-    DrawText(day_text, 190, 16, font);
+        SDL_RenderLine(renderer,day_end_x,12,day_end_x,top_bar_height - 12);
+    }
 
-    SDL_RenderLine(renderer, 305, 12, 305, top_bar_height - 12);
+    if (window_width > season_text_x + 100){
+        SDL_FRect header_season_icon_rect = {
+            static_cast<float>(season_x),
+            static_cast<float>(header_content_y),
+            static_cast<float>(icon_size),
+            static_cast<float>(icon_size)
+        };
 
-    SDL_FRect header_season_icon_rect = {
-        330.0f,
-        16.0f,
-        32.0f,
-        32.0f
-    };
+        if (current_season_icon){
+            SDL_RenderTexture(renderer,current_season_icon,nullptr,&header_season_icon_rect);
+        }
 
-    SDL_RenderTexture(
-        renderer,
-        current_season_icon,
-        nullptr,
-        &header_season_icon_rect
-    );
+        DrawText(season_text,season_text_x,header_content_y,font);
+    }
 
-    DrawText(season_text, 375, 16, font);
-
-    SDL_SetRenderDrawColor(renderer, 115, 90, 60, 255);
+    SDL_SetRenderDrawColor(renderer,115,90,60,255);
     SDL_RenderLine(
         renderer,
         0,
@@ -65,19 +85,30 @@ void GameApp::RenderTopBar(){
 
 
 void GameApp::RenderSidebar(){
+
+    const int panel_gap = 10;
+    const int icon_size = 32;
+    const int icon_offset_x = 12;
+    const int icon_offset_y = 8;
+
+    const int inventory_height = 75;
+    const int tile_height = 155;
+    const int agent_height = 100;
+    const int farming_height = 125;
+
     std::string inventory_text = "INVENTORY";
     std::string wheat_text = "Wheat: " + std::to_string(peasant.GetWheatCount());
 
     std::string tile_text = "CURRENT TILE";
     std::string position_text = "Position: " + std::to_string(peasant.GetGridX()) + " , " + std::to_string(peasant.GetGridY());
-    const Tile& current_tile = farm.GetTile(peasant.GetGridX(), peasant.GetGridY());
+    const Tile& current_tile = farm.GetTile(peasant.GetGridX(),peasant.GetGridY());
 
     std::string terrain_text = std::string("Terrain: ") + TileTypeToString(current_tile.type);
 
     std::string crop_text = "Crop: None";
     std::string growth_text = "Growth: None";
 
-    if (current_tile.crop.has_value()) {
+    if (current_tile.crop.has_value()){
         crop_text = std::string("Crop: ") + CropTypeToString(current_tile.crop->GetType());
         growth_text = std::string("Growth: ") + GrowthStageToString(current_tile.crop->GetGrowthStage());
     }
@@ -90,94 +121,144 @@ void GameApp::RenderSidebar(){
     std::string agent_title_text = "AGENT STATUS";
     std::string agent_count_text = "Agent: 1";
     std::string agent_path_text = "Path: Idle";
-    if (path_step_index > 0) {
+
+    if (path_step_index > 0){
         agent_path_text = "Path: Active";
     }
 
     std::string event_text = "EVENT LOG";
 
     int text_x = sidebar_x + panel_padding;
+    int current_y = sidebar_y;
 
-    SDL_FRect wheat_icon_rect = {
-        static_cast<float>(sidebar_x + 12),
-        static_cast<float>(sidebar_y + 8),
-        32.0f,
-        32.0f
-    };
+    int inventory_y = current_y;
+    current_y += inventory_height + panel_gap;
 
-    SDL_FRect tile_icon_rect = {
-        static_cast<float>(sidebar_x + 12),
-        static_cast<float>(sidebar_y + 93),
-        32.0f,
-        32.0f
-    };
+    int tile_y = current_y;
+    current_y += tile_height + panel_gap;
 
-    SDL_FRect hoe_icon_rect = {
-        static_cast<float>(sidebar_x + 12),
-        static_cast<float>(sidebar_y + 368),
-        32.0f,
-        32.0f
-    };
+    int agent_y = current_y;
+    current_y += agent_height + panel_gap;
 
-    SDL_FRect agent_icon_rect = {
-        static_cast<float>(sidebar_x + 12),
-        static_cast<float>(sidebar_y + 260),
-        32.0f,
-        32.0f
-    };
+    int farming_y = current_y;
+    current_y += farming_height + panel_gap;
 
-
-    //Inventory
-    DrawPanel(sidebar_x, sidebar_y, sidebar_width, 75);
-    SDL_RenderTexture(renderer, wheat_icon, nullptr, &wheat_icon_rect);
-    DrawText(inventory_text, text_x + 40, sidebar_y + 10, font);
-    DrawText(wheat_text, text_x, sidebar_y + 40, font);
-
-    //Current Tile
-    DrawPanel(sidebar_x, sidebar_y + 85, sidebar_width, 155);
-    SDL_RenderTexture(renderer, tile_icon, nullptr, &tile_icon_rect);
-    DrawText(tile_text, text_x + 40, sidebar_y + 95, font);
-    DrawText(position_text, text_x, sidebar_y + 125, font);
-    DrawText(terrain_text, text_x, sidebar_y + 155, font);
-    DrawText(crop_text, text_x, sidebar_y + 185, font);
-    DrawText(growth_text, text_x, sidebar_y + 215, font);
-
-    //Agent Status
-    DrawPanel(sidebar_x, sidebar_y + 250, sidebar_width, 100);
-    SDL_RenderTexture(renderer, agent_icon, nullptr, &agent_icon_rect);
-    DrawText(agent_title_text, text_x + 40, sidebar_y + 260, font);
-    DrawText(agent_count_text, text_x, sidebar_y + 290, font);
-    DrawText(agent_path_text, text_x, sidebar_y + 320, font);
-
-    //Farming
-    DrawPanel(sidebar_x, sidebar_y + 360, sidebar_width, 125);
-    SDL_RenderTexture(renderer, hoe_icon, nullptr, &hoe_icon_rect);
-    DrawText(farming_text, text_x + 40, sidebar_y + 370, font);
-    DrawText(till_text, text_x, sidebar_y + 400, font);
-    DrawText(plant_text, text_x, sidebar_y + 430, font);
-    DrawText(harvest_text, text_x, sidebar_y + 460, font);
-
-    //Event Log
-    int event_panel_y = sidebar_y + 495;
+    int event_panel_y = current_y;
     int event_panel_height = window_height - event_panel_y - sidebar_margin;
 
-    SDL_FRect event_icon_rect = {
-        static_cast<float>(sidebar_x + 12),
-        static_cast<float>(event_panel_y + 10),
-        32.0f,
-        32.0f
+    if (event_panel_height < 0){event_panel_height = 0;}
+
+    //Sidebar clipping
+    int available_height = window_height - sidebar_y - sidebar_margin;
+
+    if (available_height <= 0){return;}
+
+    SDL_Rect sidebar_clip = {
+        sidebar_x,
+        sidebar_y,
+        sidebar_width,
+        available_height
     };
 
-    DrawPanel(sidebar_x, event_panel_y, sidebar_width, event_panel_height);
-    SDL_RenderTexture(renderer, event_icon, nullptr, &event_icon_rect);
-    DrawText(event_text, text_x + 40, event_panel_y + 10, font);
+    SDL_SetRenderClipRect(renderer,&sidebar_clip);
 
-    int event_y = event_panel_y + 45;
+    //Inventory
+    DrawPanel(sidebar_x,inventory_y,sidebar_width,inventory_height);
 
-    for (const auto& event : event_log){
-        if (event_y + 25 > window_height - sidebar_margin){break;}
+    SDL_FRect wheat_icon_rect = {
+        static_cast<float>(sidebar_x + icon_offset_x),
+        static_cast<float>(inventory_y + icon_offset_y),
+        static_cast<float>(icon_size),
+        static_cast<float>(icon_size)
+    };
 
-        DrawText(event, text_x, event_y, font);
-        event_y += 25;
+    SDL_RenderTexture(renderer,wheat_icon,nullptr,&wheat_icon_rect);
+    DrawText(inventory_text,text_x + 40,inventory_y + 10,font);
+    DrawText(wheat_text,text_x,inventory_y + 40,font);
+
+    //Current Tile
+    DrawPanel(sidebar_x,tile_y,sidebar_width,tile_height);
+
+    SDL_FRect tile_icon_rect = {
+        static_cast<float>(sidebar_x + icon_offset_x),
+        static_cast<float>(tile_y + icon_offset_y),
+        static_cast<float>(icon_size),
+        static_cast<float>(icon_size)
+    };
+
+    SDL_RenderTexture(renderer,tile_icon,nullptr,&tile_icon_rect);
+    DrawText(tile_text,text_x + 40,tile_y + 10,font);
+    DrawText(position_text,text_x,tile_y + 40,font);
+    DrawText(terrain_text,text_x,tile_y + 70,font);
+    DrawText(crop_text,text_x,tile_y + 100,font);
+    DrawText(growth_text,text_x,tile_y + 130,font);
+
+    //Agent Status
+    DrawPanel(sidebar_x,agent_y,sidebar_width,agent_height);
+
+    SDL_FRect agent_icon_rect = {
+        static_cast<float>(sidebar_x + icon_offset_x),
+        static_cast<float>(agent_y + icon_offset_y),
+        static_cast<float>(icon_size),
+        static_cast<float>(icon_size)
+    };
+
+    SDL_RenderTexture(renderer,agent_icon,nullptr,&agent_icon_rect);
+    DrawText(agent_title_text,text_x + 40,agent_y + 10,font);
+    DrawText(agent_count_text,text_x,agent_y + 40,font);
+    DrawText(agent_path_text,text_x,agent_y + 70,font);
+
+    //Farming
+    DrawPanel(sidebar_x,farming_y,sidebar_width,farming_height);
+
+    SDL_FRect hoe_icon_rect = {
+        static_cast<float>(sidebar_x + icon_offset_x),
+        static_cast<float>(farming_y + icon_offset_y),
+        static_cast<float>(icon_size),
+        static_cast<float>(icon_size)
+    };
+
+    SDL_RenderTexture(renderer,hoe_icon,nullptr,&hoe_icon_rect);
+    DrawText(farming_text,text_x + 40,farming_y + 10,font);
+    DrawText(till_text,text_x,farming_y + 40,font);
+    DrawText(plant_text,text_x,farming_y + 70,font);
+    DrawText(harvest_text,text_x,farming_y + 100,font);
+
+    //Event Log
+    if (event_panel_height > 0){
+        DrawPanel(sidebar_x,event_panel_y,sidebar_width,event_panel_height);
+
+        SDL_FRect event_icon_rect = {
+            static_cast<float>(sidebar_x + icon_offset_x),
+            static_cast<float>(event_panel_y + 10),
+            static_cast<float>(icon_size),
+            static_cast<float>(icon_size)
+        };
+
+        SDL_RenderTexture(renderer,event_icon,nullptr,&event_icon_rect);
+        DrawText(event_text,text_x + 40,event_panel_y + 10,font);
+
+        int event_y = event_panel_y + 45;
+
+        SDL_Rect event_clip = {
+            sidebar_x + panel_padding,
+            event_y,
+            sidebar_width - panel_padding * 2,
+            event_panel_height - 50
+        };
+
+        if (event_clip.w > 0 && event_clip.h > 0){
+            SDL_SetRenderClipRect(renderer,&event_clip);
+
+            for (auto it = event_log.rbegin();it != event_log.rend();++it){
+                if (event_y + 25 > event_panel_y + event_panel_height - 5){break;}
+
+                DrawText(*it,text_x,event_y,font);
+                event_y += 25;
+            }
+        }
     }
+
+    //Reset clipping
+    SDL_SetRenderClipRect(renderer,nullptr);
 }

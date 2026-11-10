@@ -96,8 +96,8 @@ void GameApp::RenderWorld(){
     //Render World Objects
     constexpr int object_margin = 6;
 
-    for (int x = -object_margin;x < camera.GetVisibleWidth() + object_margin;x++){
-        for (int y = -object_margin;y < camera.GetVisibleHeight() + object_margin;y++){
+    for (int y = -object_margin; y < camera.GetVisibleHeight() + object_margin;y++){
+        for (int x = -object_margin; x < camera.GetVisibleWidth() + object_margin; x++){
 
             int world_x = camera.GetTileX() + x;
             int world_y = camera.GetTileY() + y;
@@ -202,6 +202,11 @@ void GameApp::RenderWorld(){
                         break;
                 }
             }
+        }
+        int world_y = camera.GetTileY() + y;
+
+        if (world_y == peasant.GetGridY()){
+            RenderPeasant();
         }
     }
 

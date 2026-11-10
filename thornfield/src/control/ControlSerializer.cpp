@@ -63,6 +63,7 @@ namespace{
         else if (type == TileType::Soil){return "Soil";}
         else if (type == TileType::Water){return "Water";}
         else if (type == TileType::Stone){return "Stone";}
+        else if (type == TileType::Path){return "Path";}
         else {throw std::runtime_error("Failed to identify tile type");}
     }
 
@@ -84,6 +85,12 @@ namespace{
     std::string ConvertWorldObjectType(WorldObjectType type)
     {
         if (type == WorldObjectType::Tree){return "Tree";}
+        else if (type == WorldObjectType::Fence){return "Fence";}
+        else if (type == WorldObjectType::House){return "House";}
+        else if (type == WorldObjectType::Bridge){return "Bridge";}
+        else if (type == WorldObjectType::Flower){return "Flower";}
+        else if (type == WorldObjectType::Sign){return "Sign";}
+        else if (type == WorldObjectType::Rock){return "Rock";}
         else {throw std::runtime_error("Failed to identify world object type");}
     }
 

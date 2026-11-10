@@ -36,7 +36,8 @@ PYBIND11_MODULE(thornfield_cpp, m)
         .value("Grass", TileType::Grass)
         .value("Soil", TileType::Soil)
         .value("Water", TileType::Water)
-        .value("Stone", TileType::Stone);
+        .value("Stone", TileType::Stone)
+        .value("Path", TileType::Path);
 
     py::enum_<GrowthStage>(m, "GrowthStage")
         .value("Seed", GrowthStage::Seed)
@@ -45,7 +46,13 @@ PYBIND11_MODULE(thornfield_cpp, m)
         .value("Mature", GrowthStage::Mature);
 
     py::enum_<WorldObjectType>(m, "WorldObjectType")
-        .value("Tree", WorldObjectType::Tree);
+        .value("Tree", WorldObjectType::Tree)
+        .value("Fence", WorldObjectType::Fence)
+        .value("House", WorldObjectType::House)
+        .value("Bridge", WorldObjectType::Bridge)
+        .value("Flower", WorldObjectType::Flower)
+        .value("Sign", WorldObjectType::Sign)
+        .value("Rock", WorldObjectType::Rock);
 
     py::enum_<Direction>(m, "Direction")
         .value("Up", Direction::Up)

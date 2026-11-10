@@ -577,7 +577,6 @@ void GameApp::Render(){
     //World rendering
     RenderWorld();
     RenderPathfinding();
-    RenderPeasant();
 
     //Remove clipping before drawing UI
     SDL_SetRenderClipRect(renderer,nullptr);
