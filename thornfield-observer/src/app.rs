@@ -1,7 +1,8 @@
 use crate::network::listener::run_listener;
 use crate::network::status::ConnectionStatus;
 use crate::telemetry::{AgentInfo, EventInfo, TelemetrySnapshot, WorldInfo};
-use eframe::egui::{self};
+use crate::ui::{render_agents, render_event_log, render_header, render_world};
+use eframe::egui;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 use tokio::runtime::Runtime;
@@ -50,58 +51,34 @@ impl eframe::App for ObserverApp {
             self.connection_status = status;
         }
 
-        ui.heading("THORNFIELD OBSERVER");
-        match self.connection_status {
-            ConnectionStatus::Connected => {
-                ui.label("CONNECTED");
-            }
-            ConnectionStatus::Disconnected => {
-                ui.label("DISCONNECTED / LAST KNOWN STATE");
-            }
-        }
-        ui.separator();
+        //Header View
+        egui::Panel::top("observer_header")
+            .resizable(false)
+            .show(ui, |ui| {
+                render_header(ui, self.connection_status);
+            });
 
-        ui.heading("World");
-        if let Some(world) = &self.world {
-            ui.label(format!("Day: {}", world.day));
-            ui.label(format!("Season: {:?}", world.season));
-            ui.label(format!("Map Size: {} x {}", world.width, world.height));
-        } else {
-            ui.label("Waiting for world telemetry...");
-        };
-        ui.separator();
+        //Agent View
+        egui::Panel::left("observer_agents")
+            .resizable(true)
+            .default_size(250.0)
+            .show(ui, |ui| {
+                render_agents(ui, &self.agents);
+                ui.take_available_width();
+            });
 
-        ui.heading("Agents");
-        ui.label(format!("Agent Count: {}", self.agents.len()));
-        for agent in &self.agents {
-            ui.label(format!("Agent ID: {}", agent.id));
-            ui.label(format!("Position: {},{}", agent.grid_x, agent.grid_y));
-            ui.label(format!("Direction: {:?}", agent.direction));
-            ui.label(format!("Wheat: {}", agent.wheat));
-            ui.label(format!("Controller: {}", agent.controller));
-            ui.label(format!(
-                "Pathfinding algorithm: {}",
-                agent.pathfinding.algorithm
-            ));
-            ui.label(format!("Path found: {}", agent.pathfinding.found));
-            ui.label(format!(
-                "Planned steps: {}",
-                agent.pathfinding.planned_steps
-            ));
-            ui.label(format!(
-                "Remaining steps: {}",
-                agent.pathfinding.remaining_steps
-            ));
-            ui.label(format!(
-                "Discovered nodes: {}",
-                agent.pathfinding.discovered_count
-            ));
-            ui.separator();
-        }
+        //Event View
+        egui::Panel::bottom("observer_events")
+            .resizable(true)
+            .default_size(160.0)
+            .show(ui, |ui| {
+                render_event_log(ui, &self.events);
+                ui.take_available_height();
+            });
 
-        ui.heading("Event Log");
-        for event in &self.events {
-            ui.label(format!("#{}: {}", event.sequence, event.message));
-        }
+        //World view
+        egui::CentralPanel::default().show(ui, |ui| {
+            render_world(ui, self.world.as_ref());
+        });
     }
 }
