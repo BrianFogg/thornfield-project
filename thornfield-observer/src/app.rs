@@ -1,7 +1,7 @@
 use crate::network::listener::run_listener;
 use crate::network::status::ConnectionStatus;
 use crate::telemetry::{AgentInfo, EventInfo, TelemetrySnapshot, WorldInfo};
-use crate::ui::{render_agents, render_event_log, render_header, render_world};
+use crate::ui::{render_agents, render_event_log, render_header, render_world,render_agent_details};
 use eframe::egui;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
@@ -15,6 +15,7 @@ pub struct ObserverApp {
     pub snapshot_rx: Receiver<TelemetrySnapshot>,
     pub _runtime: Runtime,
     pub status_rx: Receiver<ConnectionStatus>,
+    pub selected_agent_id: Option<u32>,
 }
 
 impl Default for ObserverApp {
@@ -34,6 +35,7 @@ impl Default for ObserverApp {
             snapshot_rx,
             _runtime,
             status_rx,
+            selected_agent_id: None,
         }
     }
 }
@@ -63,7 +65,19 @@ impl eframe::App for ObserverApp {
             .resizable(true)
             .default_size(250.0)
             .show(ui, |ui| {
-                render_agents(ui, &self.agents);
+                render_agents(ui, &self.agents, &mut self.selected_agent_id);
+                ui.take_available_width();
+            });
+        let selected_agent = self
+            .selected_agent_id
+            .and_then(|id| self.agents.iter().find(|agent| agent.id == id));
+
+        //Agent Details View
+        egui::Panel::right("observer_agent_details")
+            .resizable(true)
+            .default_size(280.0)
+            .show(ui, |ui| {
+                render_agent_details(ui, selected_agent);
                 ui.take_available_width();
             });
 

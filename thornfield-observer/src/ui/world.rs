@@ -9,6 +9,6 @@ pub fn render_world(ui: &mut egui::Ui, world: Option<&WorldInfo>) {
         ui.label(format!("Map Size: {} x {}", world.width, world.height));
     } else {
         ui.label("Waiting for world telemetry...");
-    };
+    }
     ui.separator();
 }
