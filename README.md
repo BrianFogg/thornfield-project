@@ -139,6 +139,10 @@ The current AI implementation includes a simple bandit agent used to experiment 
 
 ![Thornfield AI current screen](docs/images/thornfield_ai_current_screenshot.png)
 
+## Cheat Sheet
+📄 **[View the Cheat Sheet Here](thornfield-ai/Thornfield_AI_CheatSheet.md)**
+
+
 ## Control Protocol
 
 | Setting | Value |
