@@ -1,4 +1,8 @@
 #include <string>
+#include <random>
+#include <sstream>
+#include <iomanip>
+#include <cstdint>
 
 #include "GameApp.h"
 #include "world/MapLoader.h"
@@ -14,7 +18,15 @@ GameApp::GameApp(int window_width, int window_height)
     : window_width(window_width), window_height(window_height), camera(10, 8) {
         UpdateLayout();
         telemetry_publisher.Start();
-}
+
+        std::random_device rd;
+        std::mt19937_64 generator(rd());
+        uint64_t random_value = generator();
+
+        std::ostringstream stream;
+        stream << std::hex << random_value;
+       telemetry_session_id = stream.str();
+    }
 
 GameApp::~GameApp() {
 
@@ -732,6 +744,9 @@ TelemetrySnapshot GameApp::BuildTelemetrySnapshot() const {
 
     snapshot.agents.push_back(agent);
 
+    snapshot.session_id = telemetry_session_id;
+    snapshot.events.assign(event_log.begin(), event_log.end());
+    
     return snapshot;
 }
 
@@ -810,7 +825,7 @@ void GameApp::UpdateLayout(){
 }
 
 void GameApp::AddEvent(const std::string& message){
-    event_log.push_back(message);
+    event_log.push_back(TelemetryEvent{next_event_sequence++, message});
 
     if (event_log.size() > max_event_log_entries){
         event_log.pop_front();

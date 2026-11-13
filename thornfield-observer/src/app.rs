@@ -20,6 +20,8 @@ pub struct ObserverApp {
     pub selected_agent_id: Option<u32>,
     pub map: Option<TelemetryMap>,
     pub map_rx: Receiver<TelemetryMap>,
+    pub session_id: Option<String>,
+    pub last_event_sequence: u32,
 }
 
 impl Default for ObserverApp {
@@ -43,6 +45,8 @@ impl Default for ObserverApp {
             selected_agent_id: None,
             map: None,
             map_rx,
+            session_id: None,
+            last_event_sequence: 0,
         }
     }
 }
@@ -52,12 +56,33 @@ impl eframe::App for ObserverApp {
         ui.ctx().request_repaint_after(Duration::from_millis(100));
 
         while let Ok(snapshot) = self.snapshot_rx.try_recv() {
+
+            if self.session_id.as_deref() != Some(snapshot.session_id.as_str()) {
+                self.session_id = Some(snapshot.session_id.clone());
+                self.last_event_sequence = 0;
+                self.events.clear();
+            }
+
+            // Process events
+            for event in snapshot.events {
+                if event.sequence > self.last_event_sequence {
+                    self.last_event_sequence = event.sequence;
+                    self.events.push(event);
+                }
+            }
+
+            // Only keep 7 events
+            if self.events.len() > 7 {
+                let excess = self.events.len() - 7;
+                self.events.drain(0..excess);
+            }
+
+            // Update World and Agent
             self.world = Some(snapshot.world);
             self.agents = snapshot.agents;
 
             if let Some(id) = self.selected_agent_id {
-                let exists = self.agents.iter().any(|agent| agent.id == id);
-                if !exists {
+                if !self.agents.iter().any(|agent| agent.id == id) {
                     self.selected_agent_id = None;
                 }
             }

@@ -29,6 +29,11 @@ struct TelemetryAgent{
     TelemetryPathfinding pathfinding; 
 };
 
+struct TelemetryEvent{
+    int sequence;
+    std::string message;
+};
+
 struct TelemetryWorld {
     int width;
     int height;
@@ -40,6 +45,8 @@ struct TelemetrySnapshot {
     std::string protocol;
     int version;
     std::string type;
+    std::string session_id;
     TelemetryWorld world;
     std::vector<TelemetryAgent> agents;
+    std::vector<TelemetryEvent> events;
 };

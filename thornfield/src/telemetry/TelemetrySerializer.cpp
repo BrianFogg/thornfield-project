@@ -21,6 +21,7 @@ std::string SerializeTelemetrySnapshot(const TelemetrySnapshot& snapshot) {
         {"season", snapshot.world.season}
     };
 
+    //Agents
     root["agents"] = json::array();
 
     for (const TelemetryAgent& agent : snapshot.agents) {
@@ -52,6 +53,17 @@ std::string SerializeTelemetrySnapshot(const TelemetrySnapshot& snapshot) {
         };
 
         root["agents"].push_back(agent_json);
+    }
+
+    //Events
+    root["session_id"] = snapshot.session_id;
+    root["events"] = json::array();
+
+    for (const TelemetryEvent& event : snapshot.events){
+        root["events"].push_back({
+            {"sequence", event.sequence},
+            {"message", event.message}
+        });
     }
 
     return root.dump();

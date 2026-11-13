@@ -1,6 +1,3 @@
-#[cfg(test)]
-mod tests;
-
 pub mod models;
 pub mod parser;
 

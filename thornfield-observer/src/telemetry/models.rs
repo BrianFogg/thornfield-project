@@ -26,7 +26,7 @@ pub struct AgentInfo {
     pub pathfinding: PathfindingInfo,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct EventInfo {
     pub sequence: u32,
     pub message: String,
@@ -66,8 +66,13 @@ pub struct TelemetrySnapshot {
     #[serde(rename = "type")]
     pub message_type: String,
 
+    #[serde(default)]
+    pub session_id: String,
+    
     pub world: WorldInfo,
     pub agents: Vec<AgentInfo>,
+    #[serde(default)]
+    pub events: Vec<EventInfo>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

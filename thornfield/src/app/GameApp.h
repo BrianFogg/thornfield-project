@@ -93,8 +93,10 @@ private:
     int world_viewport_width = 0;
     int world_viewport_height = 0;
 
-    std::deque<std::string> event_log;
+    std::deque<TelemetryEvent> event_log;
     int max_event_log_entries = 6;
+    int next_event_sequence = 1;
+    std::string telemetry_session_id;
 
     void AddEvent(const std::string& message);
 

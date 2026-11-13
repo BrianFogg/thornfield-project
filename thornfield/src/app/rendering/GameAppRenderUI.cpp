@@ -253,7 +253,7 @@ void GameApp::RenderSidebar(){
             for (auto it = event_log.rbegin();it != event_log.rend();++it){
                 if (event_y + 25 > event_panel_y + event_panel_height - 5){break;}
 
-                DrawText(*it,text_x,event_y,font);
+                DrawText(it->message,text_x,event_y,font);
                 event_y += 25;
             }
         }
