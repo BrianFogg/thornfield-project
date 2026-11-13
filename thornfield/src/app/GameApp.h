@@ -111,6 +111,7 @@ private:
     int path_step_index = 0;
     float path_step_timer = 0.0f;
     float path_step_interval = 0.20f;
+    bool map_dirty = false;
 
     ControlServer control_server;
 

@@ -1,6 +1,6 @@
-use crate::network::receiver::{ReceiveError, receive_snapshot};
+use crate::network::receiver::{ReceiveError, TelemetryMessage, receive_message};
 use crate::network::status::ConnectionStatus;
-use crate::telemetry::TelemetrySnapshot;
+use crate::telemetry::{TelemetryMap,TelemetrySnapshot};
 use std::io::ErrorKind;
 use std::sync::mpsc::Sender;
 use tokio::io::BufReader;
@@ -8,6 +8,7 @@ use tokio::net::TcpListener;
 
 pub async fn run_listener(
     snapshot_tx: Sender<TelemetrySnapshot>,
+    map_tx: Sender<TelemetryMap>,
     status_tx: Sender<ConnectionStatus>,
 ) {
     println!("Thornfield telemetry task started");
@@ -41,12 +42,19 @@ pub async fn run_listener(
         let mut reader = BufReader::new(stream);
 
         loop {
-            let snapshot = receive_snapshot(&mut reader).await;
+            let message = receive_message(&mut reader).await;
 
-            match snapshot {
-                Ok(snapshot) => {
+            match message {
+                Ok(TelemetryMessage::Snapshot(snapshot)) => {
                     if let Err(error) = snapshot_tx.send(snapshot) {
                         eprintln!("Failed to send snapshot: {error:?}");
+                        return;
+                    }
+                }
+
+                Ok(TelemetryMessage::Map(map)) => {
+                    if let Err(error) = map_tx.send(map) {
+                        eprintln!("Failed to send map: {error:?}");
                         return;
                     }
                 }
@@ -60,7 +68,7 @@ pub async fn run_listener(
                         }
 
                         other_error => {
-                            eprintln!("Failed to receive telemetry snapshot: {other_error:?}");
+                            eprintln!("Failed to receive telemetry message: {other_error:?}");
                         }
                     }
 

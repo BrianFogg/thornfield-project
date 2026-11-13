@@ -109,6 +109,7 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 
 ### Telemetry Protocol
 
+#### Snapshot
 - **Name:** thornfield-telemetry
 - **Version:** 1
 - **Transport:** localhost TCP
@@ -117,6 +118,16 @@ Thornfield maps use single-character symbols to define terrain, objects, and spa
 - **Format:** JSON
 - **Framing:** One compact JSON message per line, ending with `\n`
 - **Message type:** snapshot
+
+#### Map 
+- **Name:** thornfield-telemetry
+- **Version:** 2
+- **Transport:** localhost TCP
+- **Port:** 7878
+- **Encoding:** UTF-8
+- **Format:** JSON
+- **Framing:** One compact JSON message per line, ending with `\n`
+- **Message type:** map
 
 ## Thornfield AI
 

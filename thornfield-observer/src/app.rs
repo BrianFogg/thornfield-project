@@ -1,7 +1,9 @@
 use crate::network::listener::run_listener;
 use crate::network::status::ConnectionStatus;
-use crate::telemetry::{AgentInfo, EventInfo, TelemetrySnapshot, WorldInfo};
-use crate::ui::{render_agents, render_event_log, render_header, render_world,render_agent_details};
+use crate::telemetry::{AgentInfo, EventInfo,TelemetryMap, TelemetrySnapshot, WorldInfo};
+use crate::ui::{
+    render_agent_details, render_agents, render_event_log, render_header, render_world,
+};
 use eframe::egui;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
@@ -16,16 +18,19 @@ pub struct ObserverApp {
     pub _runtime: Runtime,
     pub status_rx: Receiver<ConnectionStatus>,
     pub selected_agent_id: Option<u32>,
+    pub map: Option<TelemetryMap>,
+    pub map_rx: Receiver<TelemetryMap>,
 }
 
 impl Default for ObserverApp {
     fn default() -> Self {
         let (snapshot_tx, snapshot_rx) = mpsc::channel::<TelemetrySnapshot>();
+        let (map_tx, map_rx) = mpsc::channel::<TelemetryMap>();
         let (status_tx, status_rx) = mpsc::channel::<ConnectionStatus>();
         let _runtime = Runtime::new().expect("Failed to create Tokio runtime");
 
         _runtime.spawn(async move {
-            run_listener(snapshot_tx, status_tx).await;
+            run_listener(snapshot_tx, map_tx, status_tx).await;
         });
         Self {
             world: None,
@@ -36,6 +41,8 @@ impl Default for ObserverApp {
             _runtime,
             status_rx,
             selected_agent_id: None,
+            map: None,
+            map_rx,
         }
     }
 }
@@ -47,6 +54,17 @@ impl eframe::App for ObserverApp {
         while let Ok(snapshot) = self.snapshot_rx.try_recv() {
             self.world = Some(snapshot.world);
             self.agents = snapshot.agents;
+
+            if let Some(id) = self.selected_agent_id {
+                let exists = self.agents.iter().any(|agent| agent.id == id);
+                if !exists {
+                    self.selected_agent_id = None;
+                }
+            }
+        }
+
+        while let Ok(map) = self.map_rx.try_recv() {
+            self.map = Some(map);
         }
 
         while let Ok(status) = self.status_rx.try_recv() {
@@ -68,6 +86,7 @@ impl eframe::App for ObserverApp {
                 render_agents(ui, &self.agents, &mut self.selected_agent_id);
                 ui.take_available_width();
             });
+
         let selected_agent = self
             .selected_agent_id
             .and_then(|id| self.agents.iter().find(|agent| agent.id == id));
@@ -92,7 +111,12 @@ impl eframe::App for ObserverApp {
 
         //World view
         egui::CentralPanel::default().show(ui, |ui| {
-            render_world(ui, self.world.as_ref());
+            render_world(
+                ui,
+                self.map.as_ref(),
+                &self.agents,
+                self.selected_agent_id,
+            );
         });
     }
 }

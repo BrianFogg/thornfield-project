@@ -69,3 +69,34 @@ pub struct TelemetrySnapshot {
     pub world: WorldInfo,
     pub agents: Vec<AgentInfo>,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TelemetryMapObject {
+    pub r#type: String,
+    pub footprint_width: u32,
+    pub footprint_height: u32,
+    pub local_x: i32,
+    pub local_y: i32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TelemetryMapWorld {
+    pub width: u32,
+    pub height: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TelemetryMapTile {
+    pub r#type: String,
+    pub crop: Option<String>,
+    pub world_object: Option<TelemetryMapObject>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct TelemetryMap {
+    pub protocol: String,
+    pub version: u32,
+    pub r#type: String,
+    pub world: TelemetryMapWorld,
+    pub tiles: Vec<TelemetryMapTile>,
+}

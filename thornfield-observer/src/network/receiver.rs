@@ -1,4 +1,6 @@
-use crate::telemetry::{TelemetryError, TelemetrySnapshot, parse_snapshot};
+use crate::telemetry::{
+    TelemetryError, TelemetryMap, TelemetrySnapshot, parse_map, parse_snapshot,
+};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::net::TcpStream;
 
@@ -6,6 +8,11 @@ use tokio::net::TcpStream;
 pub enum ReceiveError {
     Io(std::io::Error),
     Telemetry(TelemetryError),
+}
+
+pub enum TelemetryMessage {
+    Snapshot(TelemetrySnapshot),
+    Map(TelemetryMap),
 }
 
 pub async fn connect(address: &str) -> Result<(), std::io::Error> {
@@ -26,12 +33,23 @@ pub async fn receive_line(reader: &mut BufReader<TcpStream>) -> Result<String, s
     Ok(line)
 }
 
-pub async fn receive_snapshot(
+pub async fn receive_message(
     reader: &mut BufReader<TcpStream>,
-) -> Result<TelemetrySnapshot, ReceiveError> {
+) -> Result<TelemetryMessage, ReceiveError> {
     let line = receive_line(reader).await.map_err(ReceiveError::Io)?;
 
-    let snapshot = parse_snapshot(&line).map_err(ReceiveError::Telemetry)?;
+    let message: serde_json::Value = serde_json::from_str(&line)
+        .map_err(|_| ReceiveError::Telemetry(TelemetryError::InvalidJson))?;
 
-    Ok(snapshot)
+    return match message["type"].as_str() {
+        Some("map") => parse_map(&line)
+            .map(TelemetryMessage::Map)
+            .map_err(ReceiveError::Telemetry),
+        Some("snapshot") => parse_snapshot(&line)
+            .map(TelemetryMessage::Snapshot)
+            .map_err(ReceiveError::Telemetry),
+        _ => Err(ReceiveError::Telemetry(
+            TelemetryError::UnsupportedMessageType,
+        )),
+    };
 }

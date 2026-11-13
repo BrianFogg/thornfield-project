@@ -19,6 +19,7 @@ add_library(thornfield_core
     src/simulation/Crop.cpp
     src/world/Tile.cpp
     src/world/MapLoader.cpp
+    src/world/WorldObject.cpp
     src/pathfinding/BreadthFirstSearch.cpp
     src/pathfinding/AStar.cpp
     src/simulation/agent/ApplyAgentAction.cpp
@@ -36,6 +37,7 @@ add_library(thornfield_telemetry
     src/telemetry/TelemetrySerializer.cpp
     src/telemetry/TelemetryPublisher.cpp
     src/telemetry/TelemetrySocket.cpp
+    src/telemetry/TelemetryMap.cpp
 )
 
 if(WIN32)
@@ -49,6 +51,7 @@ target_include_directories(thornfield_telemetry PUBLIC
 )
 
 target_link_libraries(thornfield_telemetry PRIVATE
+    thornfield_core
     nlohmann_json::nlohmann_json
 )
 

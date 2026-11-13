@@ -340,6 +340,8 @@ bool GameApp::Initialize() {
     control_server.Start();
     AddEvent("Simulation started");
 
+    telemetry_publisher.PublishMap(BuildTelemetryMap(farm));
+
     return true;
 }
 
@@ -454,19 +456,19 @@ void GameApp::ProcessEvents() {
                 case(SDL_SCANCODE_T): {
                     AgentAction action = {AgentActionType::Till,0,0};
                     bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Tile tilled");}
+                    if (succeeded){AddEvent("Tile tilled");map_dirty = true;}
                     break;
                 }
                 case(SDL_SCANCODE_P): {
                     AgentAction action = {AgentActionType::Plant,0,0,CropType::Wheat};
                     bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Wheat planted");}
+                    if (succeeded){AddEvent("Wheat planted");map_dirty = true;}
                     break;
                 }
                 case(SDL_SCANCODE_H): {
                     AgentAction action = {AgentActionType::Harvest,0,0};
                     bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Wheat harvested");}
+                    if (succeeded){AddEvent("Wheat harvested");map_dirty = true;}
                     break;
                 }
                 case(SDL_SCANCODE_F1): {
@@ -485,6 +487,7 @@ void GameApp::Update(float delta_time) {
 
     if (days_advanced > 0) {
         farm.AdvanceCrops(days_advanced);
+        map_dirty = true;
         AddEvent("Day advanced: " + std::to_string(game_time.GetDay()));
     }
 
@@ -557,6 +560,12 @@ void GameApp::Update(float delta_time) {
         TelemetrySnapshot snapshot = BuildTelemetrySnapshot();
         telemetry_publisher.Publish(snapshot);
         telemetry_timer = 0.0f;
+    }
+
+    //Send map when farm changes
+    if (map_dirty){
+        telemetry_publisher.PublishMap(BuildTelemetryMap(farm));
+        map_dirty = false;
     }
 }
 
@@ -754,6 +763,19 @@ void GameApp::ProcessControlRequests(){
                     farm,
                     request.action.value()
                 );
+
+                if (action_succeeded){
+                    switch (request.action->type){
+                        case AgentActionType::Till:
+                        case AgentActionType::Plant:
+                        case AgentActionType::Harvest:
+                            map_dirty = true;
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
 
                 response.type = ControlResponseType::StepResult;
                 response.action_succeeded = action_succeeded;

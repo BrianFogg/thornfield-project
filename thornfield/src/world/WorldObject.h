@@ -19,3 +19,5 @@ struct WorldObject{
     int local_x = 0;
     int local_y = 0;
 };
+
+const char* WorldObjectTypeToString(WorldObjectType type);

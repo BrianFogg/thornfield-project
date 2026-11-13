@@ -1,14 +1,14 @@
 use crate::telemetry::AgentInfo;
 use eframe::egui;
 
-pub fn render_agent_details(
-    ui: &mut egui::Ui,
-    agent: Option<&AgentInfo>,
-){  
+pub fn render_agent_details(ui: &mut egui::Ui, agent: Option<&AgentInfo>) {
     ui.heading("Agent Details");
-    if let Some(agent_info) = agent{
+    if let Some(agent_info) = agent {
         ui.label(format!("ID: {}", agent_info.id));
-        ui.label(format!("Position: {},{}", agent_info.grid_x, agent_info.grid_y));
+        ui.label(format!(
+            "Position: {},{}",
+            agent_info.grid_x, agent_info.grid_y
+        ));
         ui.label(format!("Direction: {:?}", agent_info.direction));
         ui.label(format!("Wheat: {}", agent_info.wheat));
         ui.label(format!("Controller: {}", agent_info.controller));
@@ -30,7 +30,7 @@ pub fn render_agent_details(
             agent_info.pathfinding.discovered_count
         ));
         ui.separator();
-    }else{
+    } else {
         ui.label("Select an agent to view details.");
     };
 }

@@ -14,21 +14,12 @@ pub fn render_agents(ui: &mut egui::Ui, agents: &[AgentInfo], selected_agent_id:
 
             ui.horizontal(|ui| {
                 let color = agent_color(agent.id);
-                let (rect, _) = ui.allocate_exact_size(
-                    egui::vec2(12.0, 32.0),
-                    egui::Sense::hover(),
-                );
+                let (rect, _) =
+                    ui.allocate_exact_size(egui::vec2(12.0, 32.0), egui::Sense::hover());
 
-                ui.painter().circle_filled(
-                    rect.center(),
-                    5.0,
-                    color,
-                );
+                ui.painter().circle_filled(rect.center(), 5.0, color);
 
-                let row = egui::Button::selectable(
-                    is_selected,
-                    format!("Agent {}", agent.id),
-                );
+                let row = egui::Button::selectable(is_selected, format!("Agent {}", agent.id));
 
                 if ui.add_sized([ui.available_width(), 32.0], row).clicked() {
                     *selected_agent_id = Some(agent.id);

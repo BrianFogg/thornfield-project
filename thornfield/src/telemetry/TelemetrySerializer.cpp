@@ -1,6 +1,9 @@
 #include "TelemetrySnapshot.h"
 #include "TelemetrySerializer.h"
 #include <nlohmann/json.hpp>
+#include "TelemetryMap.h"
+
+#include <utility>
 
 using json = nlohmann::json;
 
@@ -49,6 +52,50 @@ std::string SerializeTelemetrySnapshot(const TelemetrySnapshot& snapshot) {
         };
 
         root["agents"].push_back(agent_json);
+    }
+
+    return root.dump();
+}
+
+
+std::string SerializeTelemetryMap(const TelemetryMap& map){
+    json root = json::object();
+
+    root["protocol"] = map.protocol;
+    root["version"] = map.version;
+    root["type"] = map.type;
+
+    root["world"] = {
+        {"width", map.world.width},
+        {"height", map.world.height}
+    };
+
+    root["tiles"] = json::array();
+
+    for (const TelemetryMapTile& tile : map.tiles){
+        json tile_json = {
+            {"type", tile.type},
+            {"crop", nullptr},
+            {"world_object", nullptr}
+        };
+
+        if (tile.crop){
+            tile_json["crop"] = *tile.crop;
+        }
+
+        if (tile.world_object){
+            const TelemetryMapObject& object = *tile.world_object;
+
+            tile_json["world_object"] = {
+                {"type", object.type},
+                {"footprint_width", object.footprint_width},
+                {"footprint_height", object.footprint_height},
+                {"local_x", object.local_x},
+                {"local_y", object.local_y}
+            };
+        }
+
+        root["tiles"].push_back(std::move(tile_json));
     }
 
     return root.dump();
