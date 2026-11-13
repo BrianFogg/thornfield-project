@@ -28,7 +28,7 @@ def normalize_observation(observation):
                 "grid_x": observation.agent.grid_x,
                 "grid_y": observation.agent.grid_y,
                 "direction": observation.agent.direction.name,
-                "wheat_count": observation.agent.wheat_count
+                "inventory": dict(observation.agent.inventory)
             },
             "tiles": observation_tiles
         }

@@ -1,5 +1,5 @@
 #include "app/GameApp.h"
-
+#include <algorithm>
 
 void GameApp::RenderTopBar(){
 
@@ -91,13 +91,16 @@ void GameApp::RenderSidebar(){
     const int icon_offset_x = 12;
     const int icon_offset_y = 8;
 
-    const int inventory_height = 75;
+    const int inventory_row_height = 30;
+    const int inventory_count = static_cast<int>(peasant.GetInventory().size());
+    const int visible_rows = std::max(1, inventory_count);
+
+    const int inventory_height = 45 + visible_rows * inventory_row_height;
     const int tile_height = 155;
     const int agent_height = 100;
     const int farming_height = 125;
 
     std::string inventory_text = "INVENTORY";
-    std::string wheat_text = "Wheat: " + std::to_string(peasant.GetWheatCount());
 
     std::string tile_text = "CURRENT TILE";
     std::string position_text = "Position: " + std::to_string(peasant.GetGridX()) + " , " + std::to_string(peasant.GetGridY());
@@ -163,7 +166,7 @@ void GameApp::RenderSidebar(){
     SDL_SetRenderClipRect(renderer,&sidebar_clip);
 
     //Inventory
-    DrawPanel(sidebar_x,inventory_y,sidebar_width,inventory_height);
+    DrawPanel(sidebar_x, inventory_y, sidebar_width, inventory_height);
 
     SDL_FRect wheat_icon_rect = {
         static_cast<float>(sidebar_x + icon_offset_x),
@@ -172,9 +175,21 @@ void GameApp::RenderSidebar(){
         static_cast<float>(icon_size)
     };
 
-    SDL_RenderTexture(renderer,wheat_icon,nullptr,&wheat_icon_rect);
-    DrawText(inventory_text,text_x + 40,inventory_y + 10,font);
-    DrawText(wheat_text,text_x,inventory_y + 40,font);
+    SDL_RenderTexture(renderer, wheat_icon, nullptr, &wheat_icon_rect);
+    DrawText(inventory_text, text_x + 40, inventory_y + 10, font);
+
+    int inventory_text_y = inventory_y + 40;
+
+    if (peasant.GetInventory().empty()) {
+        DrawText("Empty", text_x, inventory_text_y, font);
+    } else {
+        for (const auto& [crop_type, quantity] : peasant.GetInventory()) {
+            std::string inventory_entry_text = std::string(CropTypeToString(crop_type)) + ": " + std::to_string(quantity);
+
+            DrawText(inventory_entry_text, text_x, inventory_text_y, font);
+            inventory_text_y += inventory_row_height;
+        }
+    }
 
     //Current Tile
     DrawPanel(sidebar_x,tile_y,sidebar_width,tile_height);

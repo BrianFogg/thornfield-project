@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <optional>
+#include <map>
 
 struct TelemetryGoal{
     int x;
@@ -23,7 +24,7 @@ struct TelemetryAgent{
     int grid_x;
     int grid_y;
     std::string direction;
-    int wheat;
+    std::map<std::string, int> inventory;
     std::string controller;
     std::optional<TelemetryGoal> goal;
     TelemetryPathfinding pathfinding; 

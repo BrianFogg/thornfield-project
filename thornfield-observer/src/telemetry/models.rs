@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct WorldInfo {
@@ -20,7 +21,7 @@ pub struct AgentInfo {
     pub grid_x: i32,
     pub grid_y: i32,
     pub direction: Direction,
-    pub wheat: u32,
+    pub inventory: HashMap<String, u32>,
     pub controller: String,
     pub goal: Option<GoalInfo>,
     pub pathfinding: PathfindingInfo,

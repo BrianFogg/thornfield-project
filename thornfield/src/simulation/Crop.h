@@ -1,7 +1,10 @@
 #pragma once
 
 enum class CropType{
-    Wheat
+    Wheat,
+    Carrot,
+    Potato,
+    Corn
 };
 
 enum class GrowthStage{

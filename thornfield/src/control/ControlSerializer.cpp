@@ -27,6 +27,9 @@ namespace{
     CropType ConvertCropType(const std::string& type)
     {
         if (type == "Wheat"){return CropType::Wheat;}
+        if (type == "Carrot"){return CropType::Carrot;}
+        if (type == "Corn"){return CropType::Corn;}
+        if (type == "Potato"){return CropType::Potato;}
         else {throw std::runtime_error("Failed to identify crop type");}
     }
 
@@ -67,11 +70,6 @@ namespace{
         else {throw std::runtime_error("Failed to identify tile type");}
     }
 
-    std::string ConvertCropTypeToString(CropType type)
-    {
-        if (type == CropType::Wheat){return "Wheat";}
-        else {throw std::runtime_error("Failed to identify crop type");}
-    }
 
     std::string ConvertGrowthStage(GrowthStage stage)
     {
@@ -107,7 +105,7 @@ namespace{
             {"grid_x", observation.agent.grid_x},
             {"grid_y", observation.agent.grid_y},
             {"direction", ConvertDirection(observation.agent.direction)},
-            {"wheat_count", observation.agent.wheat_count}
+            {"inventory", observation.agent.inventory}
         };
 
         root["tiles"] = json::array();
@@ -122,7 +120,7 @@ namespace{
             tile_json["walkable"] = tile.walkable;
 
             if (tile.crop_type.has_value()){
-                tile_json["crop_type"] = ConvertCropTypeToString(*tile.crop_type);
+                tile_json["crop_type"] = CropTypeToString(*tile.crop_type);
             }
             else{
                 tile_json["crop_type"] = nullptr;

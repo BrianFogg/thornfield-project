@@ -1,5 +1,6 @@
 #include "Peasant.h"
 #include "world/Farm.h"
+#include "CropDefinition.h"
 
 #include <optional>
 
@@ -36,10 +37,17 @@ bool Peasant::PlantCurrentTile(Farm& farm, CropType crop_type){
 bool Peasant::HarvestCurrentTile(Farm& farm){
     std::optional<CropType> harvested_crop = farm.HarvestCrop(grid_x,grid_y);
     if (!harvested_crop){return false;}
-    
-    switch(harvested_crop.value()){
-        case CropType::Wheat:
-            wheat_count+=1;
-    }
+
+    const CropDefinition& definition = GetCropDefinition(*harvested_crop);
+    inventory[*harvested_crop]+=definition.harvest_quantity;
+
     return true;
+}
+
+int Peasant::GetCropCount(CropType type) const{
+    auto iter = inventory.find(type);
+    if (iter != inventory.end()){
+        return iter->second;
+    }
+    return 0;
 }

@@ -1,13 +1,15 @@
 #include "Crop.h"
+#include "CropDefinition.h"
 
 Crop::Crop(CropType type)
     : type(type){
 }
 
 GrowthStage Crop::GetGrowthStage() const{
-    if (age_days < 1){return GrowthStage::Seed;}
-    else if ((age_days < 2)){return GrowthStage::Sprout;}
-    else if ((age_days <= 3)){return GrowthStage::Growing;}
+    const CropDefinition& definition = GetCropDefinition(type);
+    if (age_days < definition.days_to_sprout){return GrowthStage::Seed;}
+    else if ((age_days < definition.days_to_growing)){return GrowthStage::Sprout;}
+    else if ((age_days < definition.days_to_mature)){return GrowthStage::Growing;}
     return GrowthStage::Mature;
 }
     
@@ -23,6 +25,12 @@ const char* CropTypeToString(CropType type){
     switch(type){
         case(CropType::Wheat):
             return "Wheat";
+        case(CropType::Potato):
+            return "Potato";
+        case(CropType::Carrot):
+            return "Carrot";
+        case(CropType::Corn):
+            return "Corn";
     }
     return "Unknown";
 }

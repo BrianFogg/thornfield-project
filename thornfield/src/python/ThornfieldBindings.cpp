@@ -30,7 +30,10 @@ PYBIND11_MODULE(thornfield_cpp, m)
         .value("Harvest", AgentActionType::Harvest);
 
     py::enum_<CropType>(m, "CropType")
-        .value("Wheat", CropType::Wheat);
+        .value("Wheat", CropType::Wheat)
+        .value("Corn", CropType::Corn)
+        .value("Carrot", CropType::Carrot)
+        .value("Potato", CropType::Potato);
 
     py::enum_<TileType>(m, "TileType")
         .value("Grass", TileType::Grass)
@@ -89,7 +92,7 @@ PYBIND11_MODULE(thornfield_cpp, m)
         .def_readwrite("grid_x", &ObservedAgent::grid_x)
         .def_readwrite("grid_y", &ObservedAgent::grid_y)
         .def_readwrite("direction", &ObservedAgent::direction)
-        .def_readwrite("wheat_count", &ObservedAgent::wheat_count);
+        .def_readwrite("inventory", &ObservedAgent::inventory);
 
     py::class_<AgentObservation>(m, "AgentObservation")
         .def(py::init<>())

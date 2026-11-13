@@ -2,6 +2,8 @@
 
 #include <optional>
 #include <vector>
+#include <map>
+#include <string>
 
 #include "world/Tile.h"
 #include "world/WorldObject.h"
@@ -24,7 +26,7 @@ struct ObservedAgent{
     int grid_x = 0;
     int grid_y = 0;
     Direction direction = Direction::Down;
-    int wheat_count = 0;
+    std::map<std::string, int> inventory;
 };
 
 struct AgentObservation{

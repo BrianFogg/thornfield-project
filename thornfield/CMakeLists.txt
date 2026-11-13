@@ -17,6 +17,7 @@ add_library(thornfield_core
     src/simulation/GameTime.cpp
     src/simulation/Season.cpp
     src/simulation/Crop.cpp
+    src/simulation/CropDefinition.cpp
     src/world/Tile.cpp
     src/world/MapLoader.cpp
     src/world/WorldObject.cpp

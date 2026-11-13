@@ -688,8 +688,13 @@ TelemetrySnapshot GameApp::BuildTelemetrySnapshot() const {
     agent.id = 1;
     agent.grid_x = peasant.GetGridX();
     agent.grid_y = peasant.GetGridY();
-    agent.wheat = peasant.GetWheatCount();
     agent.controller = "human";
+
+    //Agent Inventory
+    for (const auto& [crop_type, quantity] : peasant.GetInventory()) {
+        std::string crop = CropTypeToString(crop_type);
+        agent.inventory[crop] = quantity;
+    }
 
     // Direction
     switch (peasant.GetDirection()) {

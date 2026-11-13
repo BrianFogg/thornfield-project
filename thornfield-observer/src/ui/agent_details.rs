@@ -10,7 +10,19 @@ pub fn render_agent_details(ui: &mut egui::Ui, agent: Option<&AgentInfo>) {
             agent_info.grid_x, agent_info.grid_y
         ));
         ui.label(format!("Direction: {:?}", agent_info.direction));
-        ui.label(format!("Wheat: {}", agent_info.wheat));
+
+        if agent_info.inventory.is_empty() {
+            ui.label("Inventory: Empty");
+        } else {
+            let mut entries: Vec<_> = agent_info.inventory.iter().collect();
+
+            entries.sort_by_key(|(crop, _)| *crop);
+
+            for (crop, quantity) in entries {
+                ui.label(format!("{}: {}", crop, quantity));
+            }
+        }
+
         ui.label(format!("Controller: {}", agent_info.controller));
         ui.label(format!(
             "Pathfinding algorithm: {}",

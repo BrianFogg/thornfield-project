@@ -20,7 +20,11 @@ AgentObservation BuildAgentObservation(
     observation.agent.grid_x = peasant.GetGridX();
     observation.agent.grid_y = peasant.GetGridY();
     observation.agent.direction = peasant.GetDirection();
-    observation.agent.wheat_count = peasant.GetWheatCount();
+
+    for (const auto& [crop_type, quantity] : peasant.GetInventory()) {
+        std::string crop = CropTypeToString(crop_type);
+        observation.agent.inventory[crop] = quantity;
+    }
 
     if (observation_radius < 0) { observation_radius = 0;}
 

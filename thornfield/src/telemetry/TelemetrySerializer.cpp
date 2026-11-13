@@ -30,7 +30,7 @@ std::string SerializeTelemetrySnapshot(const TelemetrySnapshot& snapshot) {
             {"grid_x", agent.grid_x},
             {"grid_y", agent.grid_y},
             {"direction", agent.direction},
-            {"wheat", agent.wheat},
+            {"inventory", agent.inventory},
             {"controller", agent.controller}
         };
 
