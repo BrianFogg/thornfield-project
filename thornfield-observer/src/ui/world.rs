@@ -47,11 +47,12 @@ pub fn render_world(
         let rect = tile_rect(origin, x as f32, y as f32, size);
         painter.rect_filled(rect, 0.0, terrain_color(&tile.r#type));
 
-        if tile.crop.is_some() {
+        if let Some(crop) = &tile.crop {
+            let color = crop_color(crop);
             painter.circle_filled(
                 rect.center(),
                 size * 0.3,
-                Color32::from_rgb(230, 191, 88),
+                color,
             );
         }
     }
@@ -167,5 +168,16 @@ fn draw_object(painter: &egui::Painter, rect: Rect, kind: &str, size: f32) {
         painter.rect_filled(rect.shrink(1.0), 1.0, color);
     } else {
         painter.circle_filled(center, size * 0.38, color);
+    }
+}
+
+
+fn crop_color(crop: &str) -> egui::Color32{
+    match crop.to_ascii_lowercase().as_str() {
+        "wheat" => Color32::from_rgb(212, 175, 55),
+        "corn" => Color32::from_rgb(220, 210, 70),
+        "potato" => Color32::from_rgb(181, 145, 101),
+        "carrot" => Color32::from_rgb(230, 120, 40),
+        _ => Color32::from_rgb(120, 120, 120),
     }
 }
