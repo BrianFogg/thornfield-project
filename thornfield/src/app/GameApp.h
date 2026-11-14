@@ -53,7 +53,26 @@ private:
     SDL_Texture* wheat_growing_texture = nullptr;
     SDL_Texture* wheat_mature_texture = nullptr;
 
+    SDL_Texture* carrot_seed_texture = nullptr;
+    SDL_Texture* carrot_sprout_texture = nullptr;
+    SDL_Texture* carrot_growing_texture = nullptr;
+    SDL_Texture* carrot_mature_texture = nullptr;
+
+    SDL_Texture* potato_seed_texture = nullptr;
+    SDL_Texture* potato_sprout_texture = nullptr;
+    SDL_Texture* potato_growing_texture = nullptr;
+    SDL_Texture* potato_mature_texture = nullptr;
+
+    SDL_Texture* corn_seed_texture = nullptr;
+    SDL_Texture* corn_sprout_texture = nullptr;
+    SDL_Texture* corn_growing_texture = nullptr;
+    SDL_Texture* corn_mature_texture = nullptr;
+
     SDL_Texture* wheat_icon = nullptr;
+    SDL_Texture* carrot_icon = nullptr;
+    SDL_Texture* potato_icon = nullptr;
+    SDL_Texture* corn_icon = nullptr;
+
     SDL_Texture* tile_icon = nullptr;
     SDL_Texture* hoe_icon = nullptr;
     SDL_Texture* spring_icon = nullptr;
@@ -98,6 +117,9 @@ private:
     int next_event_sequence = 1;
     std::string telemetry_session_id;
 
+    bool crop_selection_open = false;
+    CropType selected_crop_type = CropType::Wheat;
+
     void AddEvent(const std::string& message);
 
     Farm farm;
@@ -130,6 +152,7 @@ private:
     void RenderPeasant();
     void RenderTopBar();
     void RenderSidebar();
+    void RenderCropSelection();
 
     void RenderWorldObjectTexture(SDL_Texture* texture,const SDL_FRect& rectangle, float x_offset,float y_offset);
 

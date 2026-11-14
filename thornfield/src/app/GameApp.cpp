@@ -48,11 +48,6 @@ GameApp::~GameApp() {
         event_icon = nullptr;
     }
 
-    if (wheat_icon){
-        SDL_DestroyTexture(wheat_icon);
-        wheat_icon = nullptr;
-    }
-
     if (tile_icon){
         SDL_DestroyTexture(tile_icon);
         tile_icon = nullptr;
@@ -88,6 +83,7 @@ GameApp::~GameApp() {
         peasant_texture = nullptr;
     }
 
+    //Wheat textures
     if (wheat_mature_texture){
         SDL_DestroyTexture(wheat_mature_texture);
         wheat_mature_texture = nullptr;
@@ -106,6 +102,90 @@ GameApp::~GameApp() {
     if (wheat_seed_texture){
         SDL_DestroyTexture(wheat_seed_texture);
         wheat_seed_texture = nullptr;
+    }
+
+    //Carrot textures
+    if (carrot_seed_texture){
+        SDL_DestroyTexture(carrot_seed_texture);
+        carrot_seed_texture = nullptr;
+    }
+
+    if (carrot_sprout_texture){
+        SDL_DestroyTexture(carrot_sprout_texture);
+        carrot_sprout_texture = nullptr;
+    }
+
+    if (carrot_growing_texture){
+        SDL_DestroyTexture(carrot_growing_texture);
+        carrot_growing_texture = nullptr;
+    }
+
+    if (carrot_mature_texture){
+        SDL_DestroyTexture(carrot_mature_texture);
+        carrot_mature_texture = nullptr;
+    }
+
+    //Potato textures
+    if (potato_seed_texture){
+        SDL_DestroyTexture(potato_seed_texture);
+        potato_seed_texture = nullptr;
+    }
+
+    if (potato_sprout_texture){
+        SDL_DestroyTexture(potato_sprout_texture);
+        potato_sprout_texture = nullptr;
+    }
+
+    if (potato_growing_texture){
+        SDL_DestroyTexture(potato_growing_texture);
+        potato_growing_texture = nullptr;
+    }
+
+    if (potato_mature_texture){
+        SDL_DestroyTexture(potato_mature_texture);
+        potato_mature_texture = nullptr;
+    }
+
+    //Corn textures
+    if (corn_seed_texture){
+        SDL_DestroyTexture(corn_seed_texture);
+        corn_seed_texture = nullptr;
+    }
+
+    if (corn_sprout_texture){
+        SDL_DestroyTexture(corn_sprout_texture);
+        corn_sprout_texture = nullptr;
+    }
+
+    if (corn_growing_texture){
+        SDL_DestroyTexture(corn_growing_texture);
+        corn_growing_texture = nullptr;
+    }
+
+    if (corn_mature_texture){
+        SDL_DestroyTexture(corn_mature_texture);
+        corn_mature_texture = nullptr;
+    }
+
+    //Crop UI icons
+    if (carrot_icon){
+        SDL_DestroyTexture(carrot_icon);
+        carrot_icon = nullptr;
+    }
+
+    if (potato_icon){
+        SDL_DestroyTexture(potato_icon);
+        potato_icon = nullptr;
+    }
+
+    if (corn_icon){
+        SDL_DestroyTexture(corn_icon);
+        corn_icon = nullptr;
+    }
+
+    if (wheat_icon){
+        SDL_DestroyTexture(wheat_icon);
+        wheat_icon = nullptr;
     }
 
     if (tree_texture){
@@ -296,6 +376,7 @@ bool GameApp::Initialize() {
     tree_texture = LoadTexture("assets/objects/tree_96x128.png");
     if (!tree_texture) {return false;}
 
+    //Wheat textures
     wheat_seed_texture = LoadTexture("assets/crops/wheat_seed_64.png");
     if (!wheat_seed_texture) {return false;}
 
@@ -308,11 +389,59 @@ bool GameApp::Initialize() {
     wheat_mature_texture = LoadTexture("assets/crops/wheat_mature_64.png");
     if (!wheat_mature_texture) {return false;}
 
+    //Carrot textures
+    carrot_seed_texture = LoadTexture("assets/crops/carrot_seed_64.png");
+    if (!carrot_seed_texture) {return false;}
+
+    carrot_sprout_texture = LoadTexture("assets/crops/carrot_sprout_64.png");
+    if (!carrot_sprout_texture) {return false;}
+
+    carrot_growing_texture = LoadTexture("assets/crops/carrot_growing_64.png");
+    if (!carrot_growing_texture) {return false;}
+
+    carrot_mature_texture = LoadTexture("assets/crops/carrot_mature_64.png");
+    if (!carrot_mature_texture) {return false;}
+
+    //Potato textures
+    potato_seed_texture = LoadTexture("assets/crops/potato_seed_64.png");
+    if (!potato_seed_texture) {return false;}
+
+    potato_sprout_texture = LoadTexture("assets/crops/potato_sprout_64.png");
+    if (!potato_sprout_texture) {return false;}
+
+    potato_growing_texture = LoadTexture("assets/crops/potato_growing_64.png");
+    if (!potato_growing_texture) {return false;}
+
+    potato_mature_texture = LoadTexture("assets/crops/potato_mature_64.png");
+    if (!potato_mature_texture) {return false;}
+
+    //Corn textures
+    corn_seed_texture = LoadTexture("assets/crops/corn_seed_64.png");
+    if (!corn_seed_texture) {return false;}
+
+    corn_sprout_texture = LoadTexture("assets/crops/corn_sprout_64.png");
+    if (!corn_sprout_texture) {return false;}
+
+    corn_growing_texture = LoadTexture("assets/crops/corn_growing_64.png");
+    if (!corn_growing_texture) {return false;}
+
+    corn_mature_texture = LoadTexture("assets/crops/corn_mature_64.png");
+    if (!corn_mature_texture) {return false;}
+
     peasant_texture = LoadTexture("assets/characters/peasant_walk_4x4.png");
     if (!peasant_texture) {return false;}
 
     wheat_icon = LoadTexture("assets/ui/wheat_icon_32.png");
     if (!wheat_icon) {return false;}
+
+    carrot_icon = LoadTexture("assets/ui/carrot_icon_32.png");
+    if (!carrot_icon) {return false;}
+
+    potato_icon = LoadTexture("assets/ui/potato_icon_32.png");
+    if (!potato_icon) {return false;}
+
+    corn_icon = LoadTexture("assets/ui/corn_icon_32.png");
+    if (!corn_icon) {return false;}
 
     tile_icon = LoadTexture("assets/ui/tile_icon_32.png");
     if (!tile_icon) {return false;}
@@ -377,7 +506,8 @@ void GameApp::ProcessEvents() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_EVENT_QUIT) {Quit();continue;}
 
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
+        //Path Finding
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && !crop_selection_open){
             if (event.button.button == SDL_BUTTON_LEFT) {
                 bool inside_viewport =
                     event.button.x >= world_viewport_x &&
@@ -403,6 +533,7 @@ void GameApp::ProcessEvents() {
                     GridPosition start = {peasant.GetGridX(),peasant.GetGridY()};
                     pathfinding_result = RunAStar(farm, start, active_goal.value());
                     path_step_timer = 0.0f;
+
                     if (pathfinding_result.found && pathfinding_result.path.size() > 1) {
                         path_step_index = 1;
                         AddEvent("Path started: (" + std::to_string(world_x) + "," + std::to_string(world_y) + ")");
@@ -422,75 +553,131 @@ void GameApp::ProcessEvents() {
         }
 
         if (event.type != SDL_EVENT_KEY_DOWN){continue;}
+        if (event.key.repeat){continue;}
 
-        if (!event.key.repeat){
+        //Crop Selection pop-up
+        if (crop_selection_open){
+            bool crop_selected = true;
+
             switch (event.key.scancode){
-                case(SDL_SCANCODE_LEFT): {
-                    path_step_index = 0;
-                    path_step_timer = 0.0f;
-                    pathfinding_result = PathfindingResult{};
-                    active_goal.reset();
+                case(SDL_SCANCODE_1): {
+                    selected_crop_type = CropType::Wheat;
+                    break;
+                }
+                case(SDL_SCANCODE_2): {
+                    selected_crop_type = CropType::Carrot;
+                    break;
+                }
+                case(SDL_SCANCODE_3): {
+                    selected_crop_type = CropType::Potato;
+                    break;
+                }
+                case(SDL_SCANCODE_4): {
+                    selected_crop_type = CropType::Corn;
+                    break;
+                }
+                case(SDL_SCANCODE_ESCAPE): {
+                    crop_selection_open = false;
+                    crop_selected = false;
+                    break;
+                }
+                default: {
+                    crop_selected = false;
+                    break;
+                }
+            }
 
-                    AgentAction action = {AgentActionType::Move,-1,0};
-                    ApplyAgentAction(peasant,farm,action);
-                    break;
-                }
-                case(SDL_SCANCODE_RIGHT): {
-                    path_step_index = 0;
-                    path_step_timer = 0.0f;
-                    pathfinding_result = PathfindingResult{};
-                    active_goal.reset();
+            if (crop_selected){
+                AgentAction action = {AgentActionType::Plant,0,0,selected_crop_type};
+                bool succeeded = ApplyAgentAction(peasant,farm,action);
 
-                    AgentAction action = {AgentActionType::Move,1,0};
-                    ApplyAgentAction(peasant,farm,action);
-                    break;
+                if (succeeded){
+                    std::string event_message = std::string(CropTypeToString(selected_crop_type)) + " planted";
+                    AddEvent(event_message);
+                    map_dirty = true;
                 }
-                case(SDL_SCANCODE_UP): {
-                    path_step_index = 0;
-                    path_step_timer = 0.0f;
-                    pathfinding_result = PathfindingResult{};
-                    active_goal.reset();
+                crop_selection_open = false;
+            }
+            continue;
+        }
 
-                    AgentAction action = {AgentActionType::Move,0,-1};
-                    ApplyAgentAction(peasant,farm,action);
-                    break;
-                }
-                case(SDL_SCANCODE_DOWN): {
-                    path_step_index = 0;
-                    path_step_timer = 0.0f;
-                    pathfinding_result = PathfindingResult{};
-                    active_goal.reset();
+        //Normal Gameplay
+        switch (event.key.scancode){
+            case(SDL_SCANCODE_LEFT): {
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+                pathfinding_result = PathfindingResult{};
+                active_goal.reset();
 
-                    AgentAction action = {AgentActionType::Move,0,1};
-                    ApplyAgentAction(peasant,farm,action);
-                    break;
+                AgentAction action = {AgentActionType::Move,-1,0};
+                ApplyAgentAction(peasant,farm,action);
+                break;
+            }
+            case(SDL_SCANCODE_RIGHT): {
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+                pathfinding_result = PathfindingResult{};
+                active_goal.reset();
+
+                AgentAction action = {AgentActionType::Move,1,0};
+                ApplyAgentAction(peasant,farm,action);
+                break;
+            }
+            case(SDL_SCANCODE_UP): {
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+                pathfinding_result = PathfindingResult{};
+                active_goal.reset();
+
+                AgentAction action = {AgentActionType::Move,0,-1};
+                ApplyAgentAction(peasant,farm,action);
+                break;
+            }
+            case(SDL_SCANCODE_DOWN): {
+                path_step_index = 0;
+                path_step_timer = 0.0f;
+                pathfinding_result = PathfindingResult{};
+                active_goal.reset();
+
+                AgentAction action = {AgentActionType::Move,0,1};
+                ApplyAgentAction(peasant,farm,action);
+                break;
+            }
+            case(SDL_SCANCODE_T): {
+                AgentAction action = {AgentActionType::Till,0,0};
+                bool succeeded = ApplyAgentAction(peasant,farm,action);
+                if (succeeded){AddEvent("Tile tilled");map_dirty = true;}
+                break;
+            }
+            case(SDL_SCANCODE_P): {
+                crop_selection_open = true;
+                break;
+            }
+            case(SDL_SCANCODE_H): {
+                const Tile& current_tile = farm.GetTile(peasant.GetGridX(),peasant.GetGridY());
+
+                std::string crop_name = "Crop";
+                if (current_tile.crop.has_value()){
+                    crop_name = CropTypeToString(current_tile.crop->GetType());
                 }
-                case(SDL_SCANCODE_T): {
-                    AgentAction action = {AgentActionType::Till,0,0};
-                    bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Tile tilled");map_dirty = true;}
-                    break;
+
+                AgentAction action = {AgentActionType::Harvest,0,0};
+                bool succeeded = ApplyAgentAction(peasant,farm,action);
+
+                if (succeeded){
+                    AddEvent(crop_name + " harvested");
+                    map_dirty = true;
                 }
-                case(SDL_SCANCODE_P): {
-                    AgentAction action = {AgentActionType::Plant,0,0,CropType::Wheat};
-                    bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Wheat planted");map_dirty = true;}
-                    break;
-                }
-                case(SDL_SCANCODE_H): {
-                    AgentAction action = {AgentActionType::Harvest,0,0};
-                    bool succeeded = ApplyAgentAction(peasant,farm,action);
-                    if (succeeded){AddEvent("Wheat harvested");map_dirty = true;}
-                    break;
-                }
-                case(SDL_SCANCODE_F1): {
-                    debug_overlay_enabled = !debug_overlay_enabled;
-                    break;
-                }
+                break;
+            }
+            case(SDL_SCANCODE_F1): {
+                debug_overlay_enabled = !debug_overlay_enabled;
+                break;
             }
         }
     }
 }
+
 
 void GameApp::Update(float delta_time) {
     ProcessControlRequests();
@@ -605,6 +792,11 @@ void GameApp::Render(){
     //UI rendering
     RenderTopBar();
     RenderSidebar();
+
+    //Crop Selection Rendering
+    if (crop_selection_open){
+        RenderCropSelection();
+    }
 
     SDL_RenderPresent(renderer);
 }

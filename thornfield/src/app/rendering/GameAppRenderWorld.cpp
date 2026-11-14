@@ -74,19 +74,87 @@ void GameApp::RenderWorld(){
             if (current_tile.crop.has_value()){
                 switch(current_tile.crop->GetGrowthStage()){
                     case(GrowthStage::Seed):
-                        SDL_RenderTexture(renderer,wheat_seed_texture,nullptr,&rect);
+                        switch (current_tile.crop->GetType()){
+                            case (CropType::Wheat):{
+                                SDL_RenderTexture(renderer,wheat_seed_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Carrot):{
+                                SDL_RenderTexture(renderer,carrot_seed_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Corn):{
+                                SDL_RenderTexture(renderer,corn_seed_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Potato):{
+                                SDL_RenderTexture(renderer,potato_seed_texture,nullptr,&rect);
+                                break;
+                            }
+                        }
                         break;
 
                     case(GrowthStage::Sprout):
-                        SDL_RenderTexture(renderer,wheat_sprout_texture,nullptr,&rect);
+                        switch (current_tile.crop->GetType()){
+                            case (CropType::Wheat):{
+                                SDL_RenderTexture(renderer,wheat_sprout_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Carrot):{
+                                SDL_RenderTexture(renderer,carrot_sprout_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Corn):{
+                                SDL_RenderTexture(renderer,corn_sprout_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Potato):{
+                                SDL_RenderTexture(renderer,potato_sprout_texture,nullptr,&rect);
+                                break;
+                            }
+                        }
                         break;
 
                     case(GrowthStage::Growing):
-                        SDL_RenderTexture(renderer,wheat_growing_texture,nullptr,&rect);
+                        switch (current_tile.crop->GetType()){
+                            case (CropType::Wheat):{
+                                SDL_RenderTexture(renderer,wheat_growing_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Carrot):{
+                                SDL_RenderTexture(renderer,carrot_growing_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Corn):{
+                                SDL_RenderTexture(renderer,corn_growing_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Potato):{
+                                SDL_RenderTexture(renderer,potato_growing_texture,nullptr,&rect);
+                                break;
+                            }
+                        }
                         break;
 
                     case(GrowthStage::Mature):
-                        SDL_RenderTexture(renderer,wheat_mature_texture,nullptr,&rect);
+                        switch (current_tile.crop->GetType()){
+                            case (CropType::Wheat):{
+                                SDL_RenderTexture(renderer,wheat_mature_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Carrot):{
+                                SDL_RenderTexture(renderer,carrot_mature_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Corn):{
+                                SDL_RenderTexture(renderer,corn_mature_texture,nullptr,&rect);
+                                break;
+                            }
+                            case (CropType::Potato):{
+                                SDL_RenderTexture(renderer,potato_mature_texture,nullptr,&rect);
+                                break;
+                            }
+                        }
                         break;
                 }
             }

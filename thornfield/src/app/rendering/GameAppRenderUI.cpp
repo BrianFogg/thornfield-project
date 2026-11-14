@@ -277,3 +277,84 @@ void GameApp::RenderSidebar(){
     //Reset clipping
     SDL_SetRenderClipRect(renderer,nullptr);
 }
+
+
+
+
+void GameApp::RenderCropSelection(){
+    const float popup_width = 460.0f;
+    const float popup_height = 310.0f;
+    const float popup_x = (window_width - popup_width) / 2.0f;
+    const float popup_y = (window_height - popup_height) / 2.0f;
+
+    SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_BLEND);
+
+    SDL_FRect overlay_rect = {
+        0.0f,
+        0.0f,
+        static_cast<float>(window_width),
+        static_cast<float>(window_height)
+    };
+
+    SDL_SetRenderDrawColor(renderer,0,0,0,140);
+    SDL_RenderFillRect(renderer,&overlay_rect);
+
+    DrawPanel(popup_x,popup_y,popup_width,popup_height);
+
+    DrawText("SELECT CROP",popup_x + 145.0f,popup_y + 18.0f,font);
+    SDL_SetRenderDrawColor(renderer,95,76,55,255);
+    SDL_RenderLine(renderer,popup_x + 20.0f,popup_y + 58.0f,
+                   popup_x + popup_width - 20.0f,popup_y + 58.0f);
+
+    //Crop options
+    struct CropOption {
+        CropType type;
+        const char* name;
+        SDL_Texture* icon;
+    };
+
+    const CropOption crop_options[4] = {
+        {CropType::Wheat, "1  Wheat", wheat_icon},
+        {CropType::Carrot, "2  Carrot", carrot_icon},
+        {CropType::Potato, "3  Potato", potato_icon},
+        {CropType::Corn, "4  Corn", corn_icon}
+    };
+
+    const float option_width = 200.0f;
+    const float option_height = 80.0f;
+    const float option_gap = 16.0f;
+
+    const float start_x = popup_x + 22.0f;
+    const float start_y = popup_y + 72.0f;
+
+    for (int i = 0;i < 4;i++){
+        int column = i % 2;
+        int row = i / 2;
+        float option_x = start_x + column * (option_width + option_gap);
+        float option_y = start_y + row * (option_height + option_gap);
+
+        DrawPanel(option_x,option_y,option_width,option_height);
+
+        SDL_FRect icon_rect = {
+            option_x + 14.0f,
+            option_y + 20.0f,
+            40.0f,
+            40.0f
+        };
+
+        if (crop_options[i].icon){SDL_RenderTexture(renderer,crop_options[i].icon,nullptr,&icon_rect);}
+
+        DrawText(crop_options[i].name,
+                 option_x + 65.0f,
+                 option_y + 25.0f,
+                 font);
+    }
+
+    SDL_SetRenderDrawColor(renderer,95,76,55,255);
+    SDL_RenderLine(renderer,popup_x + 20.0f,popup_y + 263.0f, popup_x + popup_width - 20.0f,popup_y + 263.0f);
+
+    DrawText("1-4: Plant     ESC: Cancel",
+             popup_x + 100.0f,
+             popup_y + 279.0f,
+             debug_font);
+}
