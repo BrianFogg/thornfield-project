@@ -175,3 +175,14 @@ Current control request types include:
 - `observe` — requests the current agent observation.
 - `step` — applies an agent action and returns the result.
 - `reset` — reserved for resetting the simulation state.
+
+
+## NeuroVis
+
+### Description
+
+NeuroVis is my personal neural network framework, developed separately in Rust. Thornfield includes the compiled NeuroVis executable and trained ThornMind models for use by its Python AI system.
+
+The Python AI communicates with NeuroVis through JSON messages over standard input and output, allowing neural network predictions to be performed independently of the simulation.
+
+The full NeuroVis source code and development environment are maintained in a separate project.

@@ -83,3 +83,8 @@ desktop.ini
 milestone_goals/
 telemetry_protocol.md
 control_protocol.md
+
+
+#Neurovis config files
+.exe
+neurovis/models/*

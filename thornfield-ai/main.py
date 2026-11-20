@@ -6,6 +6,8 @@ import thornfield_cpp
 
 from agents.bandit_agent import BanditAgent
 from agents.reactive_agent import ReactiveAgent
+from agents.neurovis_agent import NeuroVisAgent
+from inference.neurovis_bridge import NeuroVisBridge
 from control.client import ControlClient
 from training.rewards import determine_reward
 from observations.observation_adapter import normalize_observation
@@ -13,7 +15,7 @@ from actions.action_executor import execute_headless_action, execute_visible_act
 
 
 RUN_MODE = "visible"
-AGENT_TYPE = "reactive"
+AGENT_TYPE = "neurovis"
 
 STEPS = 100
 VISIBLE_STEP_DELAY = 0.35
@@ -23,11 +25,21 @@ OBSERVATION_RADIUS = 1
 def create_agent(agent_type):
     if agent_type == "bandit":
         return BanditAgent()
+
     elif agent_type == "reactive":
         return ReactiveAgent()
 
-    raise ValueError(f"Unknown agent type: {agent_type}")
+    elif agent_type == "neurovis":
+        bridge = NeuroVisBridge(model_filename="thornmind_v1.json")
 
+        try:
+            bridge.start()
+            return NeuroVisAgent(bridge)
+        except Exception:
+            bridge.stop()
+            raise
+
+    raise ValueError(f"Unknown agent type: {agent_type}")
 
 def run_headless(agent):
     repo_root = Path(os.environ["THORNFIELD_ROOT"])
@@ -98,16 +110,21 @@ def main():
 
     agent = create_agent(AGENT_TYPE)
 
-    if RUN_MODE == "headless":
-        run_headless(agent)
+    try:
+        if RUN_MODE == "headless":
+            run_headless(agent)
 
-    elif RUN_MODE == "visible":
-        run_visible(agent)
+        elif RUN_MODE == "visible":
+            run_visible(agent)
 
-    else:
-        raise ValueError(f"Unknown run mode: {RUN_MODE}")
+        else:
+            raise ValueError(f"Unknown run mode: {RUN_MODE}")
 
-    print_agent_results(agent)
+        print_agent_results(agent)
+
+    finally:
+        if isinstance(agent, NeuroVisAgent):
+            agent.bridge.stop()
 
 
 if __name__ == "__main__":
