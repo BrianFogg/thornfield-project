@@ -1,13 +1,15 @@
+from observations.neurovis_encoder import encode_observation
+from actions.neurovis_decoder import decode_action
+
 class NeuroVisAgent:
     def __init__(self,bridge):
         self.bridge = bridge
 
     
     def choose_action(self, observation):
-        list_item = [0.9, 0.4, -0.8]
-        output = self.bridge.predict(list_item)
-        print(output)
-        return
+        observation_encoded = encode_observation(observation)
+        output = self.bridge.predict(observation_encoded)
+        return decode_action(output)
 
     def update(self, action, reward):
         return
