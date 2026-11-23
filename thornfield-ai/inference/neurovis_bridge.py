@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 class NeuroVisBridge:
-    def __init__(self, model_filename="thornmind_v1.json"):
+    def __init__(self, model_filename="thornmind_version_1.json"):
         repo_root = Path(__file__).resolve().parents[2]
         neurovis_root = repo_root / "neurovis"
 
@@ -19,7 +19,7 @@ class NeuroVisBridge:
             return
 
         self.process = subprocess.Popen(
-            [str(self.executable_path), self.model_filename],
+            [self.executable_path, "run", self.model_filename],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,

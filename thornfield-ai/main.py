@@ -14,10 +14,10 @@ from observations.observation_adapter import normalize_observation
 from actions.action_executor import execute_headless_action, execute_visible_action
 
 
-RUN_MODE = "visible"
+RUN_MODE = "headless"
 AGENT_TYPE = "neurovis"
 
-STEPS = 100
+STEPS = 10
 VISIBLE_STEP_DELAY = 0.35
 OBSERVATION_RADIUS = 1
 
@@ -30,7 +30,7 @@ def create_agent(agent_type):
         return ReactiveAgent()
 
     elif agent_type == "neurovis":
-        bridge = NeuroVisBridge(model_filename="thornmind_v1.json")
+        bridge = NeuroVisBridge(model_filename="thornmind_version_1.json")
 
         try:
             bridge.start()
