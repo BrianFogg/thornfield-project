@@ -31,7 +31,10 @@ class NeuroVisBridge:
         if self.process is None or self.process.poll() is not None:
             raise RuntimeError("NeuroVis is not running")
 
-        request = json.dumps({"inputs": inputs})
+        request = json.dumps({
+            "type": "predict",
+            "inputs": inputs
+        })
 
         self.process.stdin.write(request + "\n")
         self.process.stdin.flush()
@@ -42,6 +45,25 @@ class NeuroVisBridge:
             raise RuntimeError(response["error"])
 
         return response["outputs"]
+
+    def send_experience(self, experience):
+        if self.process is None or self.process.poll() is not None:
+            raise RuntimeError("NeuroVis is not running")
+
+        request = json.dumps({
+            "type": "experience",
+            **experience
+        })
+
+        self.process.stdin.write(request + "\n")
+        self.process.stdin.flush()
+
+        response = json.loads(self.process.stdout.readline())
+
+        if "error" in response:
+            raise RuntimeError(response["error"])
+
+        return response["status"]
 
     def stop(self):
         if self.process is None:

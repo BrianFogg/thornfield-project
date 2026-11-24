@@ -14,10 +14,10 @@ from observations.observation_adapter import normalize_observation
 from actions.action_executor import execute_headless_action, execute_visible_action
 
 
-RUN_MODE = "headless"
+RUN_MODE = "visible"
 AGENT_TYPE = "neurovis"
 
-STEPS = 10
+STEPS = 100
 VISIBLE_STEP_DELAY = 0.35
 OBSERVATION_RADIUS = 1
 
@@ -57,10 +57,23 @@ def run_headless(agent):
 
         result = execute_headless_action(env, choice)
 
-        reward = determine_reward(result.action_succeeded)
-        agent.update(choice,reward)
+        next_observation = normalize_observation(result.observation)
 
-        observation = normalize_observation(result.observation)
+        reward = determine_reward(result.action_succeeded)
+        agent.update(choice, reward)
+
+        done = step_number == STEPS - 1
+
+        if isinstance(agent, NeuroVisAgent):
+            experience = agent.record_experience(
+                observation,
+                choice,
+                reward,
+                next_observation,
+                done
+            )
+
+        observation = next_observation
 
         print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
@@ -85,10 +98,23 @@ def run_visible(agent):
                 break
 
             action_succeeded = response["action_succeeded"]
-            reward = determine_reward(action_succeeded)
-            agent.update(choice,reward)
+            next_observation = normalize_observation(response["observation"])
 
-            observation = normalize_observation(response["observation"])
+            reward = determine_reward(action_succeeded)
+            agent.update(choice, reward)
+
+            done = step_number == STEPS - 1
+
+            if isinstance(agent, NeuroVisAgent):
+                experience = agent.record_experience(
+                    observation,
+                    choice,
+                    reward,
+                    next_observation,
+                    done
+                )
+
+            observation = next_observation
 
             print(f"Step {step_number + 1}:",choice,"| success:",action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
             time.sleep(VISIBLE_STEP_DELAY)

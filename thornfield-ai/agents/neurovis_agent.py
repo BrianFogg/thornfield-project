@@ -13,3 +13,16 @@ class NeuroVisAgent:
 
     def update(self, action, reward):
         return
+
+    def record_experience(self, observation, action, reward, next_observation, done):
+        moves = ["Up","Down","Left","Right"]
+        action_index = moves.index(action)
+        experience =  {
+            "state": encode_observation(observation),
+            "action": action_index,
+            "reward": reward,
+            "next_state": encode_observation(next_observation),
+            "done": done
+        }
+        self.bridge.send_experience(experience)
+        return experience
