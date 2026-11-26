@@ -1,0 +1,11 @@
+{
+  "run_mode": "visible",
+  "agent_type": "external",
+  "steps": 10,
+  "visible_step_delay": 0.35,
+  "observation_radius": 1,
+  "external_agent": {
+    "host": "127.0.0.1",
+    "port": 8765
+  }
+}

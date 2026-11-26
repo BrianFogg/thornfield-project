@@ -1,25 +1,27 @@
 import os
 import time
+import json
 from pathlib import Path
 
 import thornfield_cpp
 
 from agents.bandit_agent import BanditAgent
 from agents.reactive_agent import ReactiveAgent
-from agents.neurovis_agent import NeuroVisAgent
-from inference.neurovis_bridge import NeuroVisBridge
+from agents.external_agent import ExternalAgent
 from control.client import ControlClient
 from training.rewards import determine_reward
 from observations.observation_adapter import normalize_observation
 from actions.action_executor import execute_headless_action, execute_visible_action
 
 
-RUN_MODE = "visible"
-AGENT_TYPE = "neurovis"
+CONFIG_PATH = Path(__file__).resolve().parent / "configs" / "ai.json"
+config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
-STEPS = 100
-VISIBLE_STEP_DELAY = 0.35
-OBSERVATION_RADIUS = 1
+RUN_MODE = config["run_mode"]
+AGENT_TYPE = config["agent_type"]
+STEPS = config["steps"]
+VISIBLE_STEP_DELAY = config["visible_step_delay"]
+OBSERVATION_RADIUS = config["observation_radius"]
 
 
 def create_agent(agent_type):
@@ -29,15 +31,9 @@ def create_agent(agent_type):
     elif agent_type == "reactive":
         return ReactiveAgent()
 
-    elif agent_type == "neurovis":
-        bridge = NeuroVisBridge(model_filename="thornmind_version_1.json")
-
-        try:
-            bridge.start()
-            return NeuroVisAgent(bridge)
-        except Exception:
-            bridge.stop()
-            raise
+    elif agent_type == "external":
+        settings = config["external_agent"]
+        return ExternalAgent(host=settings["host"],port=settings["port"])
 
     raise ValueError(f"Unknown agent type: {agent_type}")
 
@@ -64,7 +60,7 @@ def run_headless(agent):
 
         done = step_number == STEPS - 1
 
-        if isinstance(agent, NeuroVisAgent):
+        if isinstance(agent, ExternalAgent):
             experience = agent.record_experience(
                 observation,
                 choice,
@@ -105,7 +101,7 @@ def run_visible(agent):
 
             done = step_number == STEPS - 1
 
-            if isinstance(agent, NeuroVisAgent):
+            if isinstance(agent, ExternalAgent):
                 experience = agent.record_experience(
                     observation,
                     choice,
@@ -149,8 +145,8 @@ def main():
         print_agent_results(agent)
 
     finally:
-        if isinstance(agent, NeuroVisAgent):
-            agent.bridge.stop()
+        if isinstance(agent, ExternalAgent):
+            agent.close()
 
 
 if __name__ == "__main__":
