@@ -19,13 +19,14 @@ class ExternalAgent:
     def update(self, action, reward):
         return
 
-    def record_experience(self, observation, action, reward, next_observation, done):
+    def record_experience(self, observation, action, reward, next_observation, done, action_succeeded):
         transition = {
             "type": "transition",
             "action": action,
             "reward": reward,
             "observation": next_observation,
-            "done": done
+            "done": done,
+            "action_succeeded": action_succeeded
         }
 
         self.server.send(transition)

@@ -1,7 +1,7 @@
 {
   "run_mode": "visible",
   "agent_type": "external",
-  "steps": 10,
+  "steps": 100,
   "visible_step_delay": 0.35,
   "observation_radius": 1,
   "external_agent": {

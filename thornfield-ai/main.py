@@ -52,10 +52,10 @@ def run_headless(agent):
         choice = agent.choose_action(observation)
 
         result = execute_headless_action(env, choice)
-
+        action_succeeded = result.action_succeeded
         next_observation = normalize_observation(result.observation)
 
-        reward = determine_reward(result.action_succeeded)
+        reward = determine_reward(choice, action_succeeded, next_observation)
         agent.update(choice, reward)
 
         done = step_number == STEPS - 1
@@ -66,7 +66,8 @@ def run_headless(agent):
                 choice,
                 reward,
                 next_observation,
-                done
+                done,
+                action_succeeded
             )
 
         observation = next_observation
@@ -96,7 +97,7 @@ def run_visible(agent):
             action_succeeded = response["action_succeeded"]
             next_observation = normalize_observation(response["observation"])
 
-            reward = determine_reward(action_succeeded)
+            reward = determine_reward(choice, action_succeeded, next_observation)
             agent.update(choice, reward)
 
             done = step_number == STEPS - 1
@@ -107,7 +108,8 @@ def run_visible(agent):
                     choice,
                     reward,
                     next_observation,
-                    done
+                    done,
+                    action_succeeded
                 )
 
             observation = next_observation

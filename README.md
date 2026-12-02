@@ -144,7 +144,11 @@ The Python AI can currently run in two modes:
 - **Headless** — Python communicates directly with the C++ environment through `thornfield_cpp` for faster training.
 - **Visible** — Python communicates with the running Thornfield simulator through the control protocol so agent actions can be watched in real time.
 
-The current AI implementation includes a simple bandit agent used to experiment with action selection, rewards, and communication between Python and the C++ simulation.
+The Python AI system supports bandit, reactive, and external agents. External agents communicate over TCP using JSON messages, allowing independently developed AI frameworks such as NeuroVis to interact with Thornfield.
+
+Both headless and visible modes support movement, waiting, tilling, planting wheat, corn, carrots, and potatoes, and harvesting.
+
+The AI interface provides normalized observations containing nearby terrain, crops, growth stages, world objects, inventory, and game state. Action results include success information, and the reward system supports terrain-aware movement and farming-specific rewards.
 
 ### Current Screenshot
 
@@ -176,13 +180,46 @@ Current control request types include:
 - `step` — applies an agent action and returns the result.
 - `reset` — reserved for resetting the simulation state.
 
+### AI Actions and Rewards
+
+Thornfield's external-agent interface recognizes the following actions:
+
+| Action | Description |
+|---|---|
+| `Up`, `Down`, `Left`, `Right` | Move the peasant |
+| `Wait` | Advance without performing a farming action |
+| `Till` | Prepare the current tile for planting |
+| `PlantWheat`, `PlantCorn`, `PlantCarrot`, `PlantPotato` | Plant the selected crop |
+| `Harvest` | Harvest a mature crop |
+
+The initial reward system uses these values:
+
+| Outcome | Reward |
+|---|---:|
+| Successful movement onto a path | +2.0 |
+| Successful movement onto other walkable terrain | +1.0 |
+| Successful tilling | +3.0 |
+| Successful planting | +4.0 |
+| Successful harvesting | +10.0 |
+| Waiting successfully | 0.0 |
+| Failed action | -1.0 |
+
+These values are provisional and will be adjusted as ThornMind's farming behavior is evaluated.
+
+The simulation reports action success independently from reward, allowing agents to distinguish successful farming actions from unsuccessful attempts.
 
 ## NeuroVis
 
 ### Description
 
-NeuroVis is my personal neural network framework, developed separately in Rust. Thornfield includes the compiled NeuroVis executable and trained ThornMind models for use by its Python AI system.
+NeuroVis is my independently developed neural network and reinforcement-learning framework, written in Rust.
 
-The Python AI communicates with NeuroVis through JSON messages over standard input and output, allowing neural network predictions to be performed independently of the simulation.
+Thornfield acts as a simulation environment for training and evaluating AI agents developed using NeuroVis. The two projects remain independent and communicate through a TCP/JSON interface.
+
+Thornfield's Python external-agent server listens for connections from NeuroVis and exchanges observations, selected actions, rewards, action outcomes, and episode-completion information.
+
+The external-agent interface uses port `8765` by default, independently of Thornfield's C++ control protocol on port `7879` and telemetry protocol on port `7878`.
+
+The current ThornMind navigation model supports four movement actions. Support for the expanded farming action set is being developed in NeuroVis.
 
 The full NeuroVis source code and development environment are maintained in a separate project.

@@ -46,6 +46,12 @@ StepResult Environment::step(const AgentAction& action){
         action
     );
 
+    int days_advanced = current_game_time.Update(1.0f);
+
+    if (days_advanced > 0) {
+        current_farm.AdvanceCrops(days_advanced);
+    }
+
     StepResult result;
     result.action_succeeded = succeeded;
     result.observation = observe();
