@@ -208,18 +208,101 @@ These values are provisional and will be adjusted as ThornMind's farming behavio
 
 The simulation reports action success independently from reward, allowing agents to distinguish successful farming actions from unsuccessful attempts.
 
-## NeuroVis
+## External AI Connectivity
 
-### Description
+Thornfield supports external AI agents through a TCP/JSON interface. This allows independently developed AI frameworks and applications to interact with the simulation without depending on Thornfield's internal implementation.
 
-NeuroVis is my independently developed neural network and reinforcement-learning framework, written in Rust.
+The Python external-agent server acts as a bridge between an external AI client and Thornfield's C++ simulation.
 
-Thornfield acts as a simulation environment for training and evaluating AI agents developed using NeuroVis. The two projects remain independent and communicate through a TCP/JSON interface.
+### Connection Settings
 
-Thornfield's Python external-agent server listens for connections from NeuroVis and exchanges observations, selected actions, rewards, action outcomes, and episode-completion information.
+| Setting | Value |
+|---|---|
+| Transport | TCP |
+| Address | `127.0.0.1` |
+| Default port | `8765` |
+| Encoding | UTF-8 |
+| Message format | JSON |
+| Framing | NDJSON (one JSON message per line) |
+| Server | Thornfield Python external agent |
+| Client | External AI application |
 
-The external-agent interface uses port `8765` by default, independently of Thornfield's C++ control protocol on port `7879` and telemetry protocol on port `7878`.
+These settings are configurable in `thornfield-ai/configs/ai.json`.
 
-The current ThornMind navigation model supports four movement actions. Support for the expanded farming action set is being developed in NeuroVis.
+### Connecting an External AI
 
-The full NeuroVis source code and development environment are maintained in a separate project.
+1. Configure `thornfield-ai/configs/ai.json`:
+
+   ```json
+   {
+     "run_mode": "visible",
+     "agent_type": "external",
+     "steps": 100,
+     "visible_step_delay": 0.35,
+     "observation_radius": 1,
+     "external_agent": {
+       "host": "127.0.0.1",
+       "port": 8765
+     }
+   }
+   ```
+
+2. Start Thornfield using the appropriate platform script:
+
+   **Windows**
+   ```powershell
+   .\scripts\windows\run-all.ps1
+   ```
+
+   **macOS**
+   ```bash
+   ./scripts/mac/run-all.sh
+   ```
+
+3. Connect an external AI client to the configured TCP address and port.
+
+4. Exchange newline-delimited JSON messages using the protocol below.
+
+### External AI Message Protocol
+
+**1. Observation — Thornfield → AI**
+
+Thornfield sends the current game state:
+
+```json
+{
+  "type": "observation",
+  "observation": {
+    "world_width": 20,
+    "world_height": 20,
+    "day": 1,
+    "current_season": "Spring",
+    "agent": {
+      "grid_x": 5,
+      "grid_y": 5,
+      "direction": "Down",
+      "inventory": {}
+    },
+    "tiles": []
+  }
+}
+```
+
+The example is abbreviated. Actual observations include nearby tiles and their terrain, crop, growth-stage, and object information. World dimensions and coordinates depend on the loaded map.
+
+**2. Action — AI → Thornfield**
+
+The external AI selects an action:
+
+```json
+{
+  "type": "action",
+  "action": "PlantWheat"
+}
+```
+
+Supported actions are documented in the *AI Actions and Rewards* section.
+
+**3. Transition — Thornfield → AI**
+
+After executing the action, Thornfield returns
