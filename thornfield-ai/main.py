@@ -23,6 +23,7 @@ STEPS = config["steps"]
 VISIBLE_STEP_DELAY = config["visible_step_delay"]
 OBSERVATION_RADIUS = config["observation_radius"]
 MAP_NAME = config["map_name"]
+EPISODE_LENGTH = config["episode_length"]
 
 
 def create_agent(agent_type):
@@ -59,8 +60,7 @@ def run_headless(agent):
         reward = determine_reward(choice, action_succeeded, next_observation)
         agent.update(choice, reward)
 
-        episode_length = 100
-        done = (step_number + 1) % episode_length == 0 or step_number == STEPS - 1
+        done = (step_number + 1) % EPISODE_LENGTH == 0 or step_number == STEPS - 1
 
         if isinstance(agent, ExternalAgent):
             experience = agent.record_experience(

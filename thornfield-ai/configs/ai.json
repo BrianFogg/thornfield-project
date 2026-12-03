@@ -2,9 +2,10 @@
   "run_mode": "headless",
   "agent_type": "external",
   "map_name": "farming_training.map",
-  "steps": 100,
+  "steps": 250,
   "visible_step_delay": 0.35,
   "observation_radius": 1,
+  "episode_length":250,
   "external_agent": {
     "host": "127.0.0.1",
     "port": 8765
