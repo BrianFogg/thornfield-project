@@ -196,8 +196,8 @@ The initial reward system uses these values:
 
 | Outcome | Reward |
 |---|---:|
-| Successful movement onto a path | +2.0 |
-| Successful movement onto other walkable terrain | +1.0 |
+| Successful movement onto a path | 0.0 |
+| Successful movement onto other walkable terrain | 0.0 |
 | Successful tilling | +3.0 |
 | Successful planting | +4.0 |
 | Successful harvesting | +10.0 |
