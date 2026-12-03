@@ -22,6 +22,7 @@ AGENT_TYPE = config["agent_type"]
 STEPS = config["steps"]
 VISIBLE_STEP_DELAY = config["visible_step_delay"]
 OBSERVATION_RADIUS = config["observation_radius"]
+MAP_NAME = config["map_name"]
 
 
 def create_agent(agent_type):
@@ -39,7 +40,7 @@ def create_agent(agent_type):
 
 def run_headless(agent):
     repo_root = Path(os.environ["THORNFIELD_ROOT"])
-    map_path = (repo_root/ "thornfield"/ "data"/ "maps"/ "thornfield_farm.map")
+    map_path = (repo_root/ "thornfield"/ "data"/ "maps"/ MAP_NAME)
     env = thornfield_cpp.create_environment_from_map(str(map_path),OBSERVATION_RADIUS)
 
     observation = env.reset()
@@ -58,7 +59,8 @@ def run_headless(agent):
         reward = determine_reward(choice, action_succeeded, next_observation)
         agent.update(choice, reward)
 
-        done = step_number == STEPS - 1
+        episode_length = 100
+        done = (step_number + 1) % episode_length == 0 or step_number == STEPS - 1
 
         if isinstance(agent, ExternalAgent):
             experience = agent.record_experience(
@@ -70,7 +72,10 @@ def run_headless(agent):
                 action_succeeded
             )
 
-        observation = next_observation
+        if done and step_number + 1 < STEPS:
+            observation = normalize_observation(env.reset())
+        else:
+            observation = next_observation
 
         print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
@@ -95,7 +100,15 @@ def run_visible(agent):
                 break
 
             action_succeeded = response["action_succeeded"]
-            next_observation = normalize_observation(response["observation"])
+
+            time.sleep(VISIBLE_STEP_DELAY)
+
+            next_response = client.observe()
+            if next_response["type"] == "error":
+                print("Observation error:", next_response["error_message"])
+                break
+
+            next_observation = normalize_observation(next_response["observation"])
 
             reward = determine_reward(choice, action_succeeded, next_observation)
             agent.update(choice, reward)
@@ -115,7 +128,6 @@ def run_visible(agent):
             observation = next_observation
 
             print(f"Step {step_number + 1}:",choice,"| success:",action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
-            time.sleep(VISIBLE_STEP_DELAY)
 
         return observation
 

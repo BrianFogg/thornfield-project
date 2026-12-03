@@ -1,6 +1,7 @@
 {
-  "run_mode": "visible",
+  "run_mode": "headless",
   "agent_type": "external",
+  "map_name": "farming_training.map",
   "steps": 100,
   "visible_step_delay": 0.35,
   "observation_radius": 1,
