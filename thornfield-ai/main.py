@@ -23,11 +23,6 @@ STEPS = config["steps"]
 VISIBLE_STEP_DELAY = config["visible_step_delay"]
 OBSERVATION_RADIUS = config["observation_radius"]
 MAP_NAME = config["map_name"]
-EPISODE_LENGTH = config["episode_length"]
-
-if EPISODE_LENGTH <= 0:
-    raise ValueError("episode_length must be greater than zero")
-
 
 def create_agent(agent_type):
     if agent_type == "bandit":
@@ -60,10 +55,13 @@ def run_headless(agent):
         action_succeeded = result.action_succeeded
         next_observation = normalize_observation(result.observation)
 
-        reward = determine_reward(choice, action_succeeded, next_observation)
+        reward = determine_reward(
+            choice,
+            action_succeeded,
+            observation,
+            next_observation
+        )
         agent.update(choice, reward)
-
-        episode_boundary = (step_number + 1) % EPISODE_LENGTH == 0
 
         done = False
 
@@ -77,10 +75,7 @@ def run_headless(agent):
                 action_succeeded
             )
 
-        if episode_boundary and step_number + 1 < STEPS:
-            observation = normalize_observation(env.reset())
-        else:
-            observation = next_observation
+        observation = next_observation
 
         print(f"Step {step_number + 1}:",choice,"| success:",result.action_succeeded,"| reward:",reward,"| position:",observation["agent"]["grid_x"],observation["agent"]["grid_y"])
 
@@ -115,10 +110,15 @@ def run_visible(agent):
 
             next_observation = normalize_observation(next_response["observation"])
 
-            reward = determine_reward(choice, action_succeeded, next_observation)
+            reward = determine_reward(
+                choice,
+                action_succeeded,
+                observation,
+                next_observation
+            )
             agent.update(choice, reward)
 
-            done = step_number == STEPS - 1
+            done = False
 
             if isinstance(agent, ExternalAgent):
                 experience = agent.record_experience(
