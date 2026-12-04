@@ -25,6 +25,9 @@ OBSERVATION_RADIUS = config["observation_radius"]
 MAP_NAME = config["map_name"]
 EPISODE_LENGTH = config["episode_length"]
 
+if EPISODE_LENGTH <= 0:
+    raise ValueError("episode_length must be greater than zero")
+
 
 def create_agent(agent_type):
     if agent_type == "bandit":
@@ -60,7 +63,9 @@ def run_headless(agent):
         reward = determine_reward(choice, action_succeeded, next_observation)
         agent.update(choice, reward)
 
-        done = (step_number + 1) % EPISODE_LENGTH == 0 or step_number == STEPS - 1
+        episode_boundary = (step_number + 1) % EPISODE_LENGTH == 0
+
+        done = False
 
         if isinstance(agent, ExternalAgent):
             experience = agent.record_experience(
@@ -72,7 +77,7 @@ def run_headless(agent):
                 action_succeeded
             )
 
-        if done and step_number + 1 < STEPS:
+        if episode_boundary and step_number + 1 < STEPS:
             observation = normalize_observation(env.reset())
         else:
             observation = next_observation
