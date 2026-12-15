@@ -2,7 +2,7 @@
   "run_mode": "headless",
   "agent_type": "external",
   "map_name": "farming_training.map",
-  "steps": 250,
+  "steps": 5000,
   "visible_step_delay": 0.35,
   "observation_radius": 3,
   "gamma": 0.95,

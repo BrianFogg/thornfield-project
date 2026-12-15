@@ -144,7 +144,7 @@ The Python AI can currently run in two modes:
 - **Headless** — Python communicates directly with the C++ environment through `thornfield_cpp` for faster training.
 - **Visible** — Python communicates with the running Thornfield simulator through the control protocol so agent actions can be watched in real time.
 
-The Python AI system supports bandit, reactive, and external agents. External agents communicate over TCP using JSON messages, allowing independently developed AI frameworks such as NeuroVis to interact with Thornfield.
+The Python AI system supports bandit, reactive, and external agents. External agents communicate over TCP using JSON messages, allowing independently developed AI frameworks such as [NeuroVis](https://github.com/BrianFogg/neurovis) to interact with Thornfield.
 
 Both headless and visible modes support movement, waiting, tilling, planting wheat, corn, carrots, and potatoes, and harvesting.
 
@@ -153,10 +153,6 @@ The AI interface provides normalized observations containing nearby terrain, cro
 ### Current Screenshot
 
 ![Thornfield AI current screen](docs/images/thornfield_ai_current_screenshot.png)
-
-## Cheat Sheet
-📄 **[View the Cheat Sheet Here](thornfield-ai/Thornfield_AI_CheatSheet.md)**
-
 
 ## Control Protocol
 
@@ -204,7 +200,7 @@ The initial reward system uses these values:
 | Waiting successfully | 0.0 |
 | Failed action | -1.0 |
 
-These values are provisional and will be adjusted as ThornMind's farming behavior is evaluated.
+These values are provisional and will be adjusted as agents (such as ThornMind, a model trained with [NeuroVis](https://github.com/BrianFogg/neurovis)) are evaluated.
 
 The simulation reports action success independently from reward, allowing agents to distinguish successful farming actions from unsuccessful attempts.
 
@@ -305,4 +301,36 @@ Supported actions are documented in the *AI Actions and Rewards* section.
 
 **3. Transition — Thornfield → AI**
 
-After executing the action, Thornfield returns
+After executing the action, Thornfield returns a transition with the reward, the next observation, whether the episode has ended, and whether the action succeeded:
+
+```json
+{
+  "type": "transition",
+  "action": "PlantWheat",
+  "reward": 4.0,
+  "observation": { "...": "next observation, same shape as above" },
+  "done": false,
+  "action_succeeded": true
+}
+```
+
+**4. Repeat**
+
+Thornfield sends the next observation, and the loop continues until the configured number of steps is reached or the episode ends. An external agent can store each observation, action, reward and next observation as an experience for training.
+
+## Credits
+
+- **Code:** Brian Fogg, supported by AI.
+- **Art:** Sprites and tiles were created with ChatGPT image generation.
+- **Font:** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), licensed under the SIL Open Font License 1.1 (see `thornfield/assets/fonts/OFL.txt`).
+- **Libraries:** SDL3, SDL3_ttf, SDL3_image, nlohmann-json, pybind11, egui/eframe, Serde, Tokio, each under its own license.
+
+## License
+
+Thornfield's code and art are released under the [MIT License](LICENSE). The Pixelify Sans font keeps its own SIL Open Font License.
+
+## Author
+
+**Brian Fogg**
+
+GitHub: https://github.com/BrianFogg
