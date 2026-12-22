@@ -23,6 +23,7 @@ Thornfield includes helper scripts for Windows and macOS so the C++ simulation, 
 | Run Thornfield game/simulator | `.\scripts\windows\run-game.ps1` | `./scripts/mac/run-game.sh` |
 | Run Rust Observer | `.\scripts\windows\run-observer.ps1` | `./scripts/mac/run-observer.sh` |
 | Run Python AI | `.\scripts\windows\run-ai.ps1` | `./scripts/mac/run-ai.sh` |
+| Run Game + AI | `.\scripts\windows\run-game_and_ai.ps1` | `./scripts/mac/run-game_and_ai.sh` |
 | Run full stack | `.\scripts\windows\run-all.ps1` | `./scripts/mac/run-all.sh` |
 | Run full stack - Console Hidden | `.\scripts\windows\run-all-hidden.ps1` | `./scripts/mac/run-all-hidden.sh` |
 
